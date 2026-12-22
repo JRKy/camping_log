@@ -303,18 +303,34 @@ function fitAll() {
 
 function exportCSV() {
   if (!trips.length) { alert('Load trips first'); return; }
-  const rows = [['Year','Trip','Start','End','Nights','Stops','TotalMiles','States','StartElev','EndElev','HighElev','LowElev','StopName','StopLat','StopLng','StopElev','MilesFromPrev']];
+  const rows = [['TripID','TripName','Year','Leg','DepartDate','ArriveDate','FromName','FromLat','FromLng','FromElev','ToName','ToLat','ToLng','ToElev','Miles','Nights','Notes']];
   trips.forEach(t => {
-    const elevs = (t.stop_details || []).map(s => s.elev_ft).filter(e => e != null);
-    const startE = elevs[0] || '';
-    const endE = elevs[elevs.length-1] || '';
-    const high = elevs.length ? Math.max(...elevs) : '';
-    const low = elevs.length ? Math.min(...elevs) : '';
-    (t.stop_details || []).forEach(s => {
+    const stops = t.stop_details || [];
+    stops.forEach((s, i) => {
+      const prev = i === 0 ? { name: 'Home', lat: t.lat, lng: t.lng, elev_ft: '' } : stops[i-1];
+      // For first leg, From is home-ish; subsequent From is previous To
+      const fromName = i === 0 ? (stops[0] ? 'Start' : '') : stops[i-1].name;
+      const fromLat = i === 0 ? (t.routes && t.routes[0] ? t.routes[0][0][0] : '') : stops[i-1].lat;
+      const fromLng = i === 0 ? (t.routes && t.routes[0] ? t.routes[0][0][1] : '') : stops[i-1].lng;
+      const fromElev = i === 0 ? '' : (stops[i-1].elev_ft || '');
       rows.push([
-        t.year, t.name, t.start, t.end, t.nights, t.stops, t.total_miles || '',
-        (t.states || []).join(';'), startE, endE, high, low,
-        s.name || '', s.lat || '', s.lng || '', s.elev_ft || '', s.miles_from_prev || ''
+        t.id || '',
+        t.name || '',
+        t.year || '',
+        i + 1,
+        t.start || '',
+        s.date || t.end || '',
+        fromName,
+        fromLat || '',
+        fromLng || '',
+        fromElev,
+        s.name || '',
+        s.lat || '',
+        s.lng || '',
+        s.elev_ft || '',
+        s.miles_from_prev || '',
+        s.nights || t.nights || '',
+        ''
       ]);
     });
   });
@@ -329,37 +345,51 @@ function exportCSV() {
 function importCSV(text) {
   const lines = text.trim().split(/\r?\n/);
   if (lines.length < 2) return;
-  const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g,''));
+  const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g,'').trim());
   const groups = {};
   for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].match(/(".*?"|[^,]+)(?=,|$)/g) || [];
+    const cols = [];
+    let cur = '', inQ = false;
+    for (const ch of lines[i]) {
+      if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { cols.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    cols.push(cur);
     const row = {};
-    headers.forEach((h, idx) => row[h] = (cols[idx] || '').replace(/^"|"$/g,''));
-    const key = row.Year + '|' + row.Trip;
+    headers.forEach((h, idx) => row[h] = (cols[idx] || '').replace(/^"|"$/g,'').trim());
+    const key = (row.TripID || row.TripName || '') + '|' + (row.Year || '');
     if (!groups[key]) groups[key] = [];
     groups[key].push(row);
   }
   const newTrips = [];
-  Object.entries(groups).forEach(([key, rows]) => {
+  Object.values(groups).forEach(rows => {
+    rows.sort((a,b) => (parseInt(a.Leg)||0) - (parseInt(b.Leg)||0));
     const r0 = rows[0];
     const stops = rows.map(r => ({
-      name: r.StopName,
-      lat: parseFloat(r.StopLat) || null,
-      lng: parseFloat(r.StopLng) || null,
-      elev_ft: parseFloat(r.StopElev) || null,
-      miles_from_prev: parseFloat(r.MilesFromPrev) || 0
+      name: r.ToName,
+      lat: parseFloat(r.ToLat) || null,
+      lng: parseFloat(r.ToLng) || null,
+      elev_ft: parseFloat(r.ToElev) || null,
+      miles_from_prev: parseFloat(r.Miles) || 0,
+      date: r.ArriveDate || '',
+      nights: parseInt(r.Nights) || 0
     })).filter(s => s.lat);
-    const route = stops.map(s => [s.lat, s.lng]);
+    const route = [];
+    if (rows[0] && rows[0].FromLat) route.push([parseFloat(rows[0].FromLat), parseFloat(rows[0].FromLng)]);
+    stops.forEach(s => route.push([s.lat, s.lng]));
+    const totalMiles = stops.reduce((s, x) => s + (x.miles_from_prev || 0), 0);
+    const nights = stops.reduce((s, x) => s + (x.nights || 0), 0);
     newTrips.push({
-      id: newTrips.length + 1,
+      id: parseInt(r0.TripID) || newTrips.length + 1,
       year: parseInt(r0.Year) || 0,
-      name: r0.Trip,
-      start: r0.Start,
-      end: r0.End,
-      nights: parseInt(r0.Nights) || 0,
+      name: r0.TripName || 'Trip',
+      start: r0.DepartDate || '',
+      end: rows[rows.length-1].ArriveDate || r0.ArriveDate || '',
+      nights: nights,
       stops: stops.length,
-      total_miles: parseFloat(r0.TotalMiles) || 0,
-      states: (r0.States || '').split(';').filter(Boolean),
+      total_miles: Math.round(totalMiles * 10) / 10,
+      states: [],
       lat: route.length ? route[route.length-1][0] : null,
       lng: route.length ? route[route.length-1][1] : null,
       routes: route.length > 1 ? [route] : [],
@@ -367,7 +397,7 @@ function importCSV(text) {
     });
   });
   applyData({ trips: newTrips, homes: homes, years: yearColors });
-  document.getElementById('file-status').textContent = `Imported ${newTrips.length} trips from CSV`;
+  document.getElementById('file-status').textContent = `Imported ${newTrips.length} trips`;
 }
 
 document.getElementById('file-input').addEventListener('change', (e) => {
