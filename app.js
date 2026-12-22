@@ -189,10 +189,17 @@ function updateStats() {
     el.innerHTML = '<div style="color:#666">No trips</div>';
     return;
   }
+  const stopCounts = {};
+  filtered.forEach(t => (t.stop_details || []).forEach(s => {
+    const n = s.name || '';
+    if (n && !n.includes('Home')) stopCounts[n] = (stopCounts[n] || 0) + 1;
+  }));
+  const topStop = Object.entries(stopCounts).sort((a,b) => b[1]-a[1])[0];
   el.innerHTML = `
     <div style="font-weight:600;margin-bottom:4px">${filtered.length} trips · ${totalNights} nights · ${totalMiles.toLocaleString()} mi</div>
     <div>Longest: ${longest.name || '—'} (${(longest.total_miles||0).toLocaleString()} mi)</div>
     <div>Most nights: ${mostNights.name || '—'} (${mostNights.nights || 0})</div>
+    <div>Most visited: ${topStop ? topStop[0] + ' (' + topStop[1] + ')' : '—'}</div>
     <div>States: ${states.size}</div>
   `;
 }
