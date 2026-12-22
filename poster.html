@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kennedy Family Camping Trips Poster</title>
+  <style>
+    body { margin: 0; background: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    #poster-wrap { background: #fff; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    svg { display: block; max-width: 100vw; height: auto; }
+    .controls { position: fixed; top: 12px; right: 12px; z-index: 10; }
+    button { background: #1a3a5c; color: #f4e8d0; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <button onclick="window.print()">Print</button>
+    <button onclick="downloadSVG()">Download SVG</button>
+  </div>
+  <div id="poster-wrap"></div>
+  <script>
+    // Load trips from localStorage (set by main app)
+    const raw = localStorage.getItem('campingPosterData');
+    const data = raw ? JSON.parse(raw) : { trips: [], homes: [] };
+    const trips = data.trips || [];
+
+    // Compute stats
+    const totalTrips = trips.length;
+    const totalNights = trips.reduce((s, t) => s + (t.nights || 0), 0);
+    const totalMiles = Math.round(trips.reduce((s, t) => s + (t.total_miles || 0), 0));
+    const allStates = new Set(trips.flatMap(t => t.states || []));
+    const stateCount = allStates.size;
+
+    // Simple projection for US map (rough Albers-like for poster)
+    function project(lat, lng) {
+      const x = (lng + 125) * 28 + 180;
+      const y = (50 - lat) * 32 + 80;
+      return [Math.max(100, Math.min(3400, x)), Math.max(100, Math.min(1900, y))];
+    }
+
+    // Build SVG
+    const w = 3600, h = 2400;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36in" height="24in" viewBox="0 0 ${w} ${h}">
+      <title>Kennedy Family Camping Trips</title>
+      <!-- Background -->
+      <rect width="${w}" height="${h}" fill="#F2E2C2"/>
+      <rect x="34" y="34" width="${w-68}" height="${h-68}" fill="none" stroke="#3B3A30" stroke-width="3"/>
+
+      <!-- Left panel -->
+      <rect x="34" y="34" width="1100" height="${h-68}" fill="#0D2B4A"/>
+      <!-- Decorative trees / mountains simplified -->
+      <text x="120" y="220" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" letter-spacing="4">NATIONAL PARK</text>
+      <text x="120" y="260" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" letter-spacing="4">SERVICE</text>
+      <text x="100" y="480" fill="#F4E8D0" font-family="Georgia, serif" font-size="140" font-weight="bold">CAMPING</text>
+      <text x="100" y="640" fill="#F4E8D0" font-family="Georgia, serif" font-size="140" font-weight="bold">TRIPS</text>
+
+      <line x1="120" y1="700" x2="980" y2="700" stroke="#E2832E" stroke-width="4"/>
+      <text x="140" y="820" fill="#E2832E" font-family="Georgia, serif" font-size="64">${totalTrips} TRIPS</text>
+      <text x="140" y="940" fill="#E2832E" font-family="Georgia, serif" font-size="64">${totalNights} NIGHTS</text>
+      <text x="140" y="1060" fill="#E2832E" font-family="Georgia, serif" font-size="64">${totalMiles.toLocaleString()} MILES</text>
+      <text x="140" y="1180" fill="#E2832E" font-family="Georgia, serif" font-size="64">${stateCount} STATES</text>
+
+      <!-- Footer left -->
+      <text x="120" y="2100" fill="#F4E8D0" font-family="Georgia, serif" font-size="48" font-weight="bold">KENNEDY FAMILY</text>
+      <text x="120" y="2160" fill="#E2832E" font-family="Georgia, serif" font-size="32">COLORADO & BEYOND</text>
+      <text x="120" y="2220" fill="#F4E8D0" font-family="Georgia, serif" font-size="28">— 2021–2026 —</text>
+
+      <!-- Map area background -->
+      <rect x="1134" y="34" width="${w-1168}" height="${h-68}" fill="#E2832E"/>
+      <!-- Stylized mountains -->
+      <path d="M1134 34 L3600 34 L3600 600 L1134 600 Z" fill="#3A5844"/>
+      <path d="M1134 200 L1300 80 L1500 220 L1700 40 L1900 180 L2100 60 L2300 200 L2500 90 L2700 160 L2900 50 L3100 180 L3300 100 L3600 200 L3600 600 L1134 600 Z" fill="#55745A"/>
+      <path d="M1134 350 L1400 200 L1600 320 L1800 180 L2000 300 L2200 160 L2400 280 L2600 140 L2800 260 L3000 120 L3200 240 L3400 150 L3600 280 L3600 600 L1134 600 Z" fill="#6E8A6C"/>
+
+      <!-- Routes -->
+    `;
+
+    // Draw routes
+    trips.forEach(t => {
+      const coords = (t.routes && t.routes[0]) || [];
+      if (coords.length < 2) return;
+      const pts = coords.map(c => project(c[0], c[1]));
+      const d = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
+      svg += `<path d="${d}" fill="none" stroke="#E2832E" stroke-width="6" stroke-dasharray="12,8" stroke-linecap="round"/>`;
+      // End marker
+      const end = pts[pts.length - 1];
+      svg += `<circle cx="${end[0]}" cy="${end[1]}" r="8" fill="#E2832E" stroke="#fff" stroke-width="2"/>`;
+    });
+
+    // Home star
+    const home = data.homes && data.homes[0] ? project(data.homes[0].lat, data.homes[0].lng) : [1800, 1100];
+    svg += `<circle cx="${home[0]}" cy="${home[1]}" r="12" fill="#0D2B4A" stroke="#fff" stroke-width="3"/>`;
+
+    // Colorado inset box (simplified)
+    svg += `
+      <rect x="1600" y="1400" width="700" height="500" fill="#F2E2C2" stroke="#0D2B4A" stroke-width="4"/>
+      <rect x="1600" y="1400" width="700" height="40" fill="#0D2B4A"/>
+      <text x="1950" y="1428" fill="#F4E8D0" font-family="Georgia, serif" font-size="22" text-anchor="middle">COLORADO TRIPS</text>
+    `;
+
+    // Footer stats on map side
+    svg += `
+      <text x="2500" y="2150" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" font-weight="bold">${Math.round(totalMiles / 248.5)}%</text>
+      <text x="2500" y="2190" fill="#E2832E" font-family="Georgia, serif" font-size="18">AROUND THE EARTH</text>
+      <text x="2800" y="2150" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" font-weight="bold">6</text>
+      <text x="2800" y="2190" fill="#E2832E" font-family="Georgia, serif" font-size="18">MOUNTAINDALE</text>
+      <text x="3050" y="2150" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" font-weight="bold">14</text>
+      <text x="3050" y="2190" fill="#E2832E" font-family="Georgia, serif" font-size="18">LONGEST STAY</text>
+      <text x="3300" y="2150" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" font-weight="bold">1,588</text>
+      <text x="3300" y="2190" fill="#E2832E" font-family="Georgia, serif" font-size="18">MILES FROM HOME</text>
+    `;
+
+    svg += `</svg>`;
+
+    document.getElementById('poster-wrap').innerHTML = svg;
+
+    function downloadSVG() {
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Kennedy_Camping_Trips_Poster.svg';
+      a.click();
+    }
+    window.downloadSVG = downloadSVG;
+  </script>
+</body>
+</html>
