@@ -286,3 +286,73 @@ init();
 
   window.open('poster.html', '_blank');
 };
+
+let selectedTrip = null;
+
+function drawRoutes() {
+  layers.routes.forEach(l => map.removeLayer(l));
+  layers.markers.forEach(l => map.removeLayer(l));
+  layers.stopMarkers.forEach(l => map.removeLayer(l));
+  layers.routes = [];
+  layers.markers = [];
+  layers.stopMarkers = [];
+
+  const toShow = selectedTrip ? [selectedTrip] : filteredTrips();
+
+  toShow.forEach(t => {
+    const color = yearColors[t.year] || '#666';
+    (t.routes || []).forEach(coords => {
+      if (!coords || coords.length < 2) return;
+      const line = L.polyline(coords, { color, weight: 3, opacity: 0.8 }).addTo(map);
+      layers.routes.push(line);
+    });
+    if (t.lat && t.lng) {
+      const m = L.circleMarker([t.lat, t.lng], {
+        radius: 7, color, fillColor: color, fillOpacity: 0.9, weight: 2
+      }).addTo(map);
+      m.bindPopup(popupHtml(t));
+      layers.markers.push(m);
+    }
+    (t.stop_details || []).forEach((s, i) => {
+      if (!s.lat || !s.lng) return;
+      const sm = L.circleMarker([s.lat, s.lng], {
+        radius: 4, color: '#fff', fillColor: color, fillOpacity: 0.85, weight: 1.5
+      }).addTo(map);
+      sm.bindPopup(`<b>${i + 1}. ${s.name}</b><br>${s.city || ''}, ${s.state || ''}<br>${s.elev_ft ? Math.round(s.elev_ft) + ' ft' : ''}<br>${s.miles_from_prev ? s.miles_from_prev + ' mi' : ''}`);
+      layers.stopMarkers.push(sm);
+    });
+  });
+}
+
+function setYear(y) {
+  currentYear = y;
+  selectedTrip = null;
+  document.querySelectorAll('.year-btn').forEach(b => b.classList.toggle('active', b.dataset.year === y));
+  drawRoutes();
+  renderList();
+  if (!selectedTrip) fitAll();
+}
+
+// Override focusTrip to select only that trip
+const origFocus = focusTrip;
+focusTrip = function(t, openPopup = true) {
+  selectedTrip = t;
+  drawRoutes();
+  origFocus(t, openPopup);
+};
+
+// Add a "Show all" button in filters if not present
+function addShowAll() {
+  if (document.getElementById('show-all-btn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'show-all-btn';
+  btn.className = 'year-btn';
+  btn.textContent = 'Show all matching';
+  btn.onclick = () => {
+    selectedTrip = null;
+    drawRoutes();
+    fitAll();
+  };
+  document.getElementById('filters').appendChild(btn);
+}
+setTimeout(addShowAll, 100);
