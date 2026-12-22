@@ -284,12 +284,5 @@ async function init() {
 }
 init();
 
-document.getElementById('poster-btn').onclick = () => {
-  if (!trips.length) {
-    alert('Load a trips file first.');
-    return;
-  }
-  const payload = { trips, homes, years: yearColors };
-  localStorage.setItem('campingPosterData', JSON.stringify(payload));
   window.open('poster.html', '_blank');
 };

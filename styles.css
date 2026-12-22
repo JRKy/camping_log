@@ -139,15 +139,9 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, san
   margin-bottom: 6px;
 }
 
-#poster-btn {
-  margin: 8px 12px;
-  background: #1a3a5c;
-  color: #f4e8d0;
-  border: none;
   border-radius: 6px;
   padding: 8px 14px;
   font-size: 13px;
   cursor: pointer;
   width: calc(100% - 24px);
 }
-#poster-btn:hover { background: #254a73; }
