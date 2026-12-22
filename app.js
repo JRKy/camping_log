@@ -168,7 +168,37 @@ function popupHtml(t) {
   return html;
 }
 
+
+function updateStats() {
+  const filtered = filteredTrips();
+  const totalMiles = Math.round(filtered.reduce((s, t) => s + (t.total_miles || 0), 0));
+  const totalNights = filtered.reduce((s, t) => s + (t.nights || 0), 0);
+  const longest = filtered.reduce((a, t) => (t.total_miles || 0) > (a.total_miles || 0) ? t : a, filtered[0] || {});
+  const mostNights = filtered.reduce((a, t) => (t.nights || 0) > (a.nights || 0) ? t : a, filtered[0] || {});
+  const states = new Set(filtered.flatMap(t => t.states || []));
+
+  let el = document.getElementById('stats-panel');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'stats-panel';
+    el.style.cssText = 'padding:10px 16px;border-bottom:1px solid #eee;font-size:13px;background:#fafafa;';
+    const list = document.getElementById('trip-list');
+    list.parentNode.insertBefore(el, list);
+  }
+  if (!filtered.length) {
+    el.innerHTML = '<div style="color:#666">No trips</div>';
+    return;
+  }
+  el.innerHTML = `
+    <div style="font-weight:600;margin-bottom:4px">${filtered.length} trips · ${totalNights} nights · ${totalMiles.toLocaleString()} mi</div>
+    <div>Longest: ${longest.name || '—'} (${(longest.total_miles||0).toLocaleString()} mi)</div>
+    <div>Most nights: ${mostNights.name || '—'} (${mostNights.nights || 0})</div>
+    <div>States: ${states.size}</div>
+  `;
+}
+
 function renderList() {
+  updateStats();
   const list = document.getElementById('trip-list');
   list.innerHTML = '';
   const filtered = filteredTrips();
