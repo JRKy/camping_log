@@ -74,7 +74,7 @@
       if (coords.length < 2) return;
       const pts = coords.map(c => project(c[0], c[1]));
       const d = pts.map((p, i) => (i === 0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`)).join(' ');
-      svg += `<path d="${d}" fill="none" stroke="#DE7A27" stroke-width="7" stroke-dasharray="14,10" stroke-linecap="round" stroke-linejoin="round"/>`;
+      svg += `<path d="${d}" fill="none" stroke="#DE7A27" stroke-width="${(t.total_miles||0) > 800 ? 10 : 5}" stroke-dasharray="14,10" stroke-linecap="round" stroke-linejoin="round"/>`;
       const end = pts[pts.length - 1];
       svg += `<circle cx="${end[0].toFixed(1)}" cy="${end[1].toFixed(1)}" r="7" fill="#DE7A27" stroke="#fff" stroke-width="2"/>`;
     });
