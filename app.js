@@ -13,6 +13,35 @@ let multiOnly = false;
 let activePopup = null;
 let homeMarkers = [];
 
+async function routeLegs(trip) {
+  const stops = trip.stop_details || [];
+  if (stops.length < 2) return trip.routes || [];
+  const coords = stops.map(s => [s.lng, s.lat]).filter(c => c[0] && c[1]);
+  if (coords.length < 2) return trip.routes || [];
+  // OSRM public demo (rate-limited, fine for personal use)
+  const pairs = [];
+  for (let i = 0; i < coords.length - 1; i++) {
+    pairs.push([coords[i], coords[i+1]]);
+  }
+  const routes = [];
+  for (const [a, b] of pairs) {
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data.routes && data.routes[0]) {
+        const line = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+        routes.push(line);
+      }
+    } catch (e) {
+      console.warn('route failed', e);
+    }
+  }
+  return routes.length ? routes : (trip.routes || []);
+}
+
+
 function clearMapLayers() {
   layers.routes.forEach(l => map.removeLayer(l));
   layers.markers.forEach(l => map.removeLayer(l));
@@ -41,9 +70,15 @@ function applyData(data) {
   currentYear = 'all';
   currentState = 'all';
   multiOnly = false;
-  drawRoutes();
-  renderList();
-  if (trips.length) fitAll();
+  document.getElementById('file-status').textContent = 'Routing trips…';
+  Promise.all(trips.map(async t => {
+    t.routes = await routeLegs(t);
+  })).then(() => {
+    drawRoutes();
+    renderList();
+    if (trips.length) fitAll();
+    document.getElementById('file-status').textContent = `Loaded ${trips.length} trips (routed)`;
+  });
 }
 
 function buildFilters() {
