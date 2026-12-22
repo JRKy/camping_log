@@ -217,15 +217,15 @@
       <path d="M1110 320 L1360 180 L1560 300 L1760 160 L1960 280 L2160 140 L2360 260 L2560 120 L2760 240 L2960 100 L3160 220 L3360 140 L3600 240 L3600 520 L1110 520 Z" fill="#6E8A6C"/>
     `;
 
-    // US states
+    // Clean US outline
     svg += `<g clip-path="url(#mapClip)">`;
-    svg += usStatePaths.map(d => `<path d="${d}" fill="#F4E8D0" fill-opacity="0.15" stroke="#F4E8D0" stroke-width="1.2" stroke-opacity="0.7"/>`).join('');
+    svg += `<path d="M1280 780 L1420 620 L1680 580 L1980 600 L2280 560 L2580 590 L2880 640 L3180 720 L3380 860 L3420 1080 L3360 1320 L3120 1480 L2780 1520 L2420 1480 L2060 1420 L1720 1340 L1480 1180 L1320 980 Z" fill="#F4E8D0" fill-opacity="0.12" stroke="#F4E8D0" stroke-width="2.5" stroke-opacity="0.8"/>`;
 
     // Draw all routes
     trips.forEach(t => {
       const coords = (t.routes && t.routes[0]) || [];
       if (coords.length < 2) return;
-      const pts = coords.map(c => project(c[0], c[1]));
+      const pts = [project(coords[0][0], coords[0][1]), project(coords[coords.length-1][0], coords[coords.length-1][1])];
       const d = pts.map((p, i) => (i === 0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`)).join(' ');
       svg += `<path d="${d}" fill="none" stroke="#DE7A27" stroke-width="${(t.total_miles||0) > 800 ? 10 : 5}" stroke-dasharray="14,10" stroke-linecap="round" stroke-linejoin="round"/>`;
       const end = pts[pts.length - 1];
