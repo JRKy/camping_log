@@ -349,6 +349,13 @@
     const w = 3600, h = 2400;
     let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36in" height="24in" viewBox="0 0 ${w} ${h}" font-family="Georgia, serif">
       <title>Kennedy Family Camping Trips</title>
+
+    <defs>
+      <clipPath id="mapClip">
+        <rect x="1110" y="30" width="2460" height="2340"/>
+      </clipPath>
+    </defs>
+
       <rect width="${w}" height="${h}" fill="#F2E2C2"/>
       <rect x="30" y="30" width="${w-60}" height="${h-60}" fill="none" stroke="#3B3A30" stroke-width="4"/>
 
@@ -376,6 +383,7 @@
     `;
 
     // US states
+    svg += `<g clip-path="url(#mapClip)">`;
     svg += usStatePaths.map(d => `<path d="${d}" fill="#F4E8D0" fill-opacity="0.15" stroke="#F4E8D0" stroke-width="1.2" stroke-opacity="0.7"/>`).join('');
 
     // Draw all routes
@@ -388,6 +396,7 @@
       const end = pts[pts.length - 1];
       svg += `<circle cx="${end[0].toFixed(1)}" cy="${end[1].toFixed(1)}" r="7" fill="#DE7A27" stroke="#fff" stroke-width="2"/>`;
     });
+    svg += `</g>`;
 
     // Home marker
     const homePt = homes.length ? project(homes[homes.length-1].lat, homes[homes.length-1].lng) : project(38.99, -104.59);
