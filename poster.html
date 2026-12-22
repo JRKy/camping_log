@@ -375,8 +375,9 @@
       <path d="M1110 320 L1360 180 L1560 300 L1760 160 L1960 280 L2160 140 L2360 260 L2560 120 L2760 240 L2960 100 L3160 220 L3360 140 L3600 240 L3600 520 L1110 520 Z" fill="#6E8A6C"/>
     `;
 
-          <!-- US states -->
-      ${usStatePaths.map(d => `<path d="${d}" fill="#F4E8D0" fill-opacity="0.15" stroke="#F4E8D0" stroke-width="1.2" stroke-opacity="0.7"/>`).join('')}
+    // US states
+    svg += usStatePaths.map(d => `<path d="${d}" fill="#F4E8D0" fill-opacity="0.15" stroke="#F4E8D0" stroke-width="1.2" stroke-opacity="0.7"/>`).join('');
+
     // Draw all routes
     trips.forEach(t => {
       const coords = (t.routes && t.routes[0]) || [];
