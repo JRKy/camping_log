@@ -284,9 +284,6 @@ async function init() {
 }
 init();
 
-  window.open('poster.html', '_blank');
-};
-
 let selectedTrip = null;
 
 function drawRoutes() {
@@ -330,18 +327,16 @@ function setYear(y) {
   document.querySelectorAll('.year-btn').forEach(b => b.classList.toggle('active', b.dataset.year === y));
   drawRoutes();
   renderList();
-  if (!selectedTrip) fitAll();
+  fitAll();
 }
 
-// Override focusTrip to select only that trip
-const origFocus = focusTrip;
+const _origFocus = focusTrip;
 focusTrip = function(t, openPopup = true) {
   selectedTrip = t;
   drawRoutes();
-  origFocus(t, openPopup);
+  _origFocus(t, openPopup);
 };
 
-// Add a "Show all" button in filters if not present
 function addShowAll() {
   if (document.getElementById('show-all-btn')) return;
   const btn = document.createElement('button');
@@ -353,6 +348,7 @@ function addShowAll() {
     drawRoutes();
     fitAll();
   };
-  document.getElementById('filters').appendChild(btn);
+  const filters = document.getElementById('filters');
+  if (filters) filters.appendChild(btn);
 }
-setTimeout(addShowAll, 100);
+setTimeout(addShowAll, 200);
