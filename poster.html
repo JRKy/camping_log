@@ -32,9 +32,9 @@
 
     // Simple projection for US map (rough Albers-like for poster)
     function project(lat, lng) {
-      const x = (lng + 125) * 28 + 180;
-      const y = (50 - lat) * 32 + 80;
-      return [Math.max(100, Math.min(3400, x)), Math.max(100, Math.min(1900, y))];
+      const x = (lng + 125) * 22 + 1400;
+      const y = (50 - lat) * 28 + 200;
+      return [Math.max(1200, Math.min(3500, x)), Math.max(200, Math.min(1800, y))];
     }
 
     // Build SVG
@@ -80,7 +80,7 @@
       if (coords.length < 2) return;
       const pts = coords.map(c => project(c[0], c[1]));
       const d = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
-      svg += `<path d="${d}" fill="none" stroke="#E2832E" stroke-width="6" stroke-dasharray="12,8" stroke-linecap="round"/>`;
+      svg += `<path d="${d}" fill="none" stroke="#DE7A27" stroke-width="8" stroke-dasharray="12,8" stroke-linecap="round"/>`;
       // End marker
       const end = pts[pts.length - 1];
       svg += `<circle cx="${end[0]}" cy="${end[1]}" r="8" fill="#E2832E" stroke="#fff" stroke-width="2"/>`;
