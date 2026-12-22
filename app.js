@@ -104,7 +104,7 @@ function renderList() {
     el.innerHTML = `
       <div class="dot" style="background:${yearColors[t.year] || '#666'}"></div>
       <div>
-        <div class="title">Trip ${t.id} · ${t.year}</div>
+        <div class="title">${t.name || ("Trip " + t.id)} · ${t.year}</div>
         <div class="meta">${t.start} – ${t.end}<br>${t.nights} night${t.nights !== 1 ? 's' : ''} · ${t.stops} stop${t.stops !== 1 ? 's' : ''}</div>
       </div>`;
     el.onclick = () => focusTrip(t);
