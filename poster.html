@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <title>Kennedy Family Camping Trips Poster</title>
   <style>
-    body { margin: 0; background: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-    #poster-wrap { background: #fff; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    body { margin: 0; background: #222; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    #poster-wrap { background: #fff; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
     svg { display: block; max-width: 100vw; height: auto; }
     .controls { position: fixed; top: 12px; right: 12px; z-index: 10; }
-    button { background: #1a3a5c; color: #f4e8d0; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 8px; }
+    button { background: #0D2B4A; color: #F4E8D0; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 8px; font-family: system-ui, sans-serif; }
+    button:hover { background: #1a3a5c; }
   </style>
 </head>
 <body>
@@ -18,99 +19,110 @@
   </div>
   <div id="poster-wrap"></div>
   <script>
-    // Load trips from localStorage (set by main app)
     const raw = localStorage.getItem('campingPosterData');
     const data = raw ? JSON.parse(raw) : { trips: [], homes: [] };
     const trips = data.trips || [];
+    const homes = data.homes || [];
 
-    // Compute stats
     const totalTrips = trips.length;
     const totalNights = trips.reduce((s, t) => s + (t.nights || 0), 0);
     const totalMiles = Math.round(trips.reduce((s, t) => s + (t.total_miles || 0), 0));
     const allStates = new Set(trips.flatMap(t => t.states || []));
     const stateCount = allStates.size;
 
-    // Simple projection for US map (rough Albers-like for poster)
+    // Better projection: map US roughly into the right panel
+    // Right panel is roughly x=1200 to 3500, y=100 to 1900
     function project(lat, lng) {
-      const x = (lng + 125) * 22 + 1400;
-      const y = (50 - lat) * 28 + 200;
-      return [Math.max(1200, Math.min(3500, x)), Math.max(200, Math.min(1800, y))];
+      // US bounds approx: lat 25-49, lng -125 to -66
+      const x = 1200 + ((lng + 125) / 59) * 2200;
+      const y = 200 + ((49 - lat) / 24) * 1500;
+      return [x, y];
     }
 
-    // Build SVG
     const w = 3600, h = 2400;
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36in" height="24in" viewBox="0 0 ${w} ${h}">
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36in" height="24in" viewBox="0 0 ${w} ${h}" font-family="Georgia, serif">
       <title>Kennedy Family Camping Trips</title>
-      <!-- Background -->
       <rect width="${w}" height="${h}" fill="#F2E2C2"/>
-      <rect x="34" y="34" width="${w-68}" height="${h-68}" fill="none" stroke="#3B3A30" stroke-width="3"/>
+      <rect x="30" y="30" width="${w-60}" height="${h-60}" fill="none" stroke="#3B3A30" stroke-width="4"/>
 
       <!-- Left panel -->
-      <rect x="34" y="34" width="1100" height="${h-68}" fill="#0D2B4A"/>
-      <!-- Decorative trees / mountains simplified -->
-      <text x="120" y="220" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" letter-spacing="4">NATIONAL PARK</text>
-      <text x="120" y="260" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" letter-spacing="4">SERVICE</text>
-      <text x="100" y="480" fill="#F4E8D0" font-family="Georgia, serif" font-size="140" font-weight="bold">CAMPING</text>
-      <text x="100" y="640" fill="#F4E8D0" font-family="Georgia, serif" font-size="140" font-weight="bold">TRIPS</text>
+      <rect x="30" y="30" width="1080" height="${h-60}" fill="#0D2B4A"/>
+      <text x="100" y="200" fill="#F4E8D0" font-size="32" letter-spacing="3">NATIONAL PARK</text>
+      <text x="100" y="240" fill="#F4E8D0" font-size="32" letter-spacing="3">SERVICE</text>
+      <text x="80" y="480" fill="#F4E8D0" font-size="120" font-weight="bold">CAMPING</text>
+      <text x="80" y="620" fill="#F4E8D0" font-size="120" font-weight="bold">TRIPS</text>
+      <line x1="100" y1="680" x2="980" y2="680" stroke="#E2832E" stroke-width="5"/>
+      <text x="120" y="820" fill="#E2832E" font-size="56">${totalTrips} TRIPS</text>
+      <text x="120" y="940" fill="#E2832E" font-size="56">${totalNights} NIGHTS</text>
+      <text x="120" y="1060" fill="#E2832E" font-size="56">${totalMiles.toLocaleString()} MILES</text>
+      <text x="120" y="1180" fill="#E2832E" font-size="56">${stateCount} STATES</text>
+      <text x="100" y="2050" fill="#F4E8D0" font-size="42" font-weight="bold">KENNEDY FAMILY</text>
+      <text x="100" y="2110" fill="#E2832E" font-size="28">COLORADO & BEYOND</text>
+      <text x="100" y="2170" fill="#F4E8D0" font-size="24">— 2021–2026 —</text>
 
-      <line x1="120" y1="700" x2="980" y2="700" stroke="#E2832E" stroke-width="4"/>
-      <text x="140" y="820" fill="#E2832E" font-family="Georgia, serif" font-size="64">${totalTrips} TRIPS</text>
-      <text x="140" y="940" fill="#E2832E" font-family="Georgia, serif" font-size="64">${totalNights} NIGHTS</text>
-      <text x="140" y="1060" fill="#E2832E" font-family="Georgia, serif" font-size="64">${totalMiles.toLocaleString()} MILES</text>
-      <text x="140" y="1180" fill="#E2832E" font-family="Georgia, serif" font-size="64">${stateCount} STATES</text>
-
-      <!-- Footer left -->
-      <text x="120" y="2100" fill="#F4E8D0" font-family="Georgia, serif" font-size="48" font-weight="bold">KENNEDY FAMILY</text>
-      <text x="120" y="2160" fill="#E2832E" font-family="Georgia, serif" font-size="32">COLORADO & BEYOND</text>
-      <text x="120" y="2220" fill="#F4E8D0" font-family="Georgia, serif" font-size="28">— 2021–2026 —</text>
-
-      <!-- Map area background -->
-      <rect x="1134" y="34" width="${w-1168}" height="${h-68}" fill="#E2832E"/>
-      <!-- Stylized mountains -->
-      <path d="M1134 34 L3600 34 L3600 600 L1134 600 Z" fill="#3A5844"/>
-      <path d="M1134 200 L1300 80 L1500 220 L1700 40 L1900 180 L2100 60 L2300 200 L2500 90 L2700 160 L2900 50 L3100 180 L3300 100 L3600 200 L3600 600 L1134 600 Z" fill="#55745A"/>
-      <path d="M1134 350 L1400 200 L1600 320 L1800 180 L2000 300 L2200 160 L2400 280 L2600 140 L2800 260 L3000 120 L3200 240 L3400 150 L3600 280 L3600 600 L1134 600 Z" fill="#6E8A6C"/>
-
-      <!-- Routes -->
+      <!-- Map background -->
+      <rect x="1110" y="30" width="${w-1140}" height="${h-60}" fill="#E2832E"/>
+      <!-- Mountains -->
+      <path d="M1110 30 L3600 30 L3600 520 L1110 520 Z" fill="#3A5844"/>
+      <path d="M1110 180 L1280 60 L1480 200 L1680 40 L1880 160 L2080 50 L2280 180 L2480 80 L2680 150 L2880 40 L3080 170 L3280 90 L3480 160 L3600 120 L3600 520 L1110 520 Z" fill="#55745A"/>
+      <path d="M1110 320 L1360 180 L1560 300 L1760 160 L1960 280 L2160 140 L2360 260 L2560 120 L2760 240 L2960 100 L3160 220 L3360 140 L3600 240 L3600 520 L1110 520 Z" fill="#6E8A6C"/>
     `;
 
-    // Draw routes
+    // Draw all routes
     trips.forEach(t => {
       const coords = (t.routes && t.routes[0]) || [];
       if (coords.length < 2) return;
       const pts = coords.map(c => project(c[0], c[1]));
-      const d = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
-      svg += `<path d="${d}" fill="none" stroke="#DE7A27" stroke-width="8" stroke-dasharray="12,8" stroke-linecap="round"/>`;
-      // End marker
+      const d = pts.map((p, i) => (i === 0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`)).join(' ');
+      svg += `<path d="${d}" fill="none" stroke="#DE7A27" stroke-width="7" stroke-dasharray="14,10" stroke-linecap="round" stroke-linejoin="round"/>`;
       const end = pts[pts.length - 1];
-      svg += `<circle cx="${end[0]}" cy="${end[1]}" r="8" fill="#E2832E" stroke="#fff" stroke-width="2"/>`;
+      svg += `<circle cx="${end[0].toFixed(1)}" cy="${end[1].toFixed(1)}" r="7" fill="#DE7A27" stroke="#fff" stroke-width="2"/>`;
     });
 
-    // Home star
-    const home = data.homes && data.homes[0] ? project(data.homes[0].lat, data.homes[0].lng) : [1800, 1100];
-    svg += `<circle cx="${home[0]}" cy="${home[1]}" r="12" fill="#0D2B4A" stroke="#fff" stroke-width="3"/>`;
+    // Home marker
+    const homePt = homes.length ? project(homes[homes.length-1].lat, homes[homes.length-1].lng) : project(38.99, -104.59);
+    svg += `<circle cx="${homePt[0].toFixed(1)}" cy="${homePt[1].toFixed(1)}" r="14" fill="#0D2B4A" stroke="#fff" stroke-width="4"/>`;
+    svg += `<text x="${homePt[0]+20}" y="${homePt[1]-10}" fill="#0D2B4A" font-size="22" font-weight="bold">HOME</text>`;
 
-    // Colorado inset box (simplified)
+    // Colorado inset
     svg += `
-      <rect x="1600" y="1400" width="700" height="500" fill="#F2E2C2" stroke="#0D2B4A" stroke-width="4"/>
-      <rect x="1600" y="1400" width="700" height="40" fill="#0D2B4A"/>
-      <text x="1950" y="1428" fill="#F4E8D0" font-family="Georgia, serif" font-size="22" text-anchor="middle">COLORADO TRIPS</text>
+      <rect x="1550" y="1450" width="720" height="480" fill="#F2E2C2" stroke="#0D2B4A" stroke-width="5"/>
+      <rect x="1550" y="1450" width="720" height="48" fill="#0D2B4A"/>
+      <text x="1910" y="1482" fill="#F4E8D0" font-size="22" text-anchor="middle" letter-spacing="2">COLORADO TRIPS</text>
     `;
 
-    // Footer stats on map side
+    // Simple Colorado routes in inset (local projection)
+    function projectCO(lat, lng) {
+      const x = 1550 + ((lng + 109.1) / 6.5) * 680;
+      const y = 1500 + ((41.0 - lat) / 4.0) * 400;
+      return [x, y];
+    }
+    trips.forEach(t => {
+      const coords = (t.routes && t.routes[0]) || [];
+      if (!coords.length) return;
+      // only draw if mostly in CO
+      const inCO = coords.filter(c => c[0] > 36.5 && c[0] < 41.5 && c[1] > -109.5 && c[1] < -102).length;
+      if (inCO < coords.length * 0.6) return;
+      const pts = coords.map(c => projectCO(c[0], c[1]));
+      const d = pts.map((p, i) => (i === 0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`)).join(' ');
+      svg += `<path d="${d}" fill="none" stroke="#DE7A27" stroke-width="3" stroke-dasharray="6,4"/>`;
+    });
+    const homeCO = projectCO(38.99, -104.59);
+    svg += `<circle cx="${homeCO[0].toFixed(1)}" cy="${homeCO[1].toFixed(1)}" r="6" fill="#0D2B4A"/>`;
+
+    // Footer stats
     svg += `
-      <text x="2500" y="2150" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" font-weight="bold">${Math.round(totalMiles / 248.5)}%</text>
-      <text x="2500" y="2190" fill="#E2832E" font-family="Georgia, serif" font-size="18">AROUND THE EARTH</text>
-      <text x="2800" y="2150" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" font-weight="bold">6</text>
-      <text x="2800" y="2190" fill="#E2832E" font-family="Georgia, serif" font-size="18">MOUNTAINDALE</text>
-      <text x="3050" y="2150" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" font-weight="bold">14</text>
-      <text x="3050" y="2190" fill="#E2832E" font-family="Georgia, serif" font-size="18">LONGEST STAY</text>
-      <text x="3300" y="2150" fill="#F4E8D0" font-family="Georgia, serif" font-size="36" font-weight="bold">1,588</text>
-      <text x="3300" y="2190" fill="#E2832E" font-family="Georgia, serif" font-size="18">MILES FROM HOME</text>
+      <text x="2500" y="2100" fill="#F4E8D0" font-size="36" font-weight="bold">${Math.round(totalMiles/249)}%</text>
+      <text x="2500" y="2140" fill="#E2832E" font-size="16">AROUND THE EARTH</text>
+      <text x="2780" y="2100" fill="#F4E8D0" font-size="36" font-weight="bold">6</text>
+      <text x="2780" y="2140" fill="#E2832E" font-size="16">MOUNTAINDALE</text>
+      <text x="3020" y="2100" fill="#F4E8D0" font-size="36" font-weight="bold">14</text>
+      <text x="3020" y="2140" fill="#E2832E" font-size="16">LONGEST STAY</text>
+      <text x="3280" y="2100" fill="#F4E8D0" font-size="36" font-weight="bold">1,588</text>
+      <text x="3280" y="2140" fill="#E2832E" font-size="16">MILES FROM HOME</text>
     `;
 
     svg += `</svg>`;
-
     document.getElementById('poster-wrap').innerHTML = svg;
 
     function downloadSVG() {
