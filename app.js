@@ -162,7 +162,10 @@ function popupHtml(t) {
   const title = t.name || `Trip ${t.id}`;
   let html = `<b>${title} (${t.year})</b><br>${t.start} – ${t.end}<br>`;
   html += `${t.nights} nights · ${t.stops} stops`;
-  if (t.total_miles) html += ` · ${t.total_miles.toLocaleString()} mi`;
+  if (t.total_miles) {
+    const oneWay = Math.round(t.total_miles / 2);
+    html += `<br>${oneWay.toLocaleString()} mi one-way · ${t.total_miles.toLocaleString()} mi round-trip`;
+  }
   if (t.states && t.states.length) html += `<br>States: ${t.states.join(', ')}`;
   if (t.max_elev) html += `<br>Elev: ${Math.round(t.min_elev)}–${Math.round(t.max_elev)} ft`;
   return html;
