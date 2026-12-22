@@ -375,18 +375,7 @@ document.getElementById('file-input').addEventListener('change', (e) => {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    const text = reader.result;
-    if (file.name.endsWith('.csv') || text.trim().startsWith('Year,')) {
-      importCSV(text);
-    } else {
-      try {
-        const data = JSON.parse(text);
-        applyData(data);
-        document.getElementById('file-status').textContent = `Loaded ${data.trips?.length || 0} trips`;
-      } catch (err) {
-        document.getElementById('file-status').textContent = 'Invalid file';
-      }
-    }
+    importCSV(reader.result);
   };
   reader.readAsText(file);
 });
