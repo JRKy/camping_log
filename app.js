@@ -169,8 +169,14 @@ function popupHtml(t) {
     html += `<div class="popup-row">${oneWay.toLocaleString()} mi one-way · ${t.total_miles.toLocaleString()} mi round-trip</div>`;
   }
   if (t.states && t.states.length) html += `<div class="popup-row">States: ${t.states.join(', ')}</div>`;
-  if (t.min_elev != null && t.max_elev != null) {
-    html += `<div class="popup-row">Elevation: ${Math.round(t.min_elev).toLocaleString()} – ${Math.round(t.max_elev).toLocaleString()} ft</div>`;
+  const elevs = (t.stop_details || []).map(s => s.elev_ft).filter(e => e != null);
+  if (elevs.length) {
+    const start = Math.round(elevs[0]);
+    const end = Math.round(elevs[elevs.length - 1]);
+    const high = Math.round(Math.max(...elevs));
+    const low = Math.round(Math.min(...elevs));
+    html += `<div class="popup-row">Elev: start ${start.toLocaleString()} ft · end ${end.toLocaleString()} ft</div>`;
+    html += `<div class="popup-row">High ${high.toLocaleString()} ft · Low ${low.toLocaleString()} ft</div>`;
   }
   html += `</div>`;
   return html;
