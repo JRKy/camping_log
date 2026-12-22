@@ -15,6 +15,13 @@
       <h1>Camping Trips</h1>
       <button id="toggle-sidebar" title="Toggle list">☰</button>
     </div>
+    <div id="upload-bar">
+      <label class="upload-btn">
+        Load trips file
+        <input type="file" id="file-input" accept=".json,application/json" hidden />
+      </label>
+      <span id="file-status"></span>
+    </div>
     <div id="filters">
       <button class="year-btn active" data-year="all">All</button>
     </div>
