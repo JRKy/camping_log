@@ -6,17 +6,21 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 let trips = [];
 let homes = [];
 let yearColors = {};
-let layers = { routes: [], markers: [] };
+let layers = { routes: [], markers: [], stopMarkers: [] };
 let currentYear = 'all';
+let currentState = 'all';
+let multiOnly = false;
 let activePopup = null;
 let homeMarkers = [];
 
 function clearMapLayers() {
   layers.routes.forEach(l => map.removeLayer(l));
   layers.markers.forEach(l => map.removeLayer(l));
+  layers.stopMarkers.forEach(l => map.removeLayer(l));
   homeMarkers.forEach(l => map.removeLayer(l));
   layers.routes = [];
   layers.markers = [];
+  layers.stopMarkers = [];
   homeMarkers = [];
 }
 
@@ -33,8 +37,30 @@ function applyData(data) {
     homeMarkers.push(m);
   });
 
+  buildFilters();
+  currentYear = 'all';
+  currentState = 'all';
+  multiOnly = false;
+  drawRoutes();
+  renderList();
+  if (trips.length) fitAll();
+}
+
+function buildFilters() {
   const filters = document.getElementById('filters');
-  filters.innerHTML = '<button class="year-btn active" data-year="all">All</button>';
+  filters.innerHTML = '';
+
+  // Year buttons
+  const yearDiv = document.createElement('div');
+  yearDiv.className = 'filter-row';
+  yearDiv.innerHTML = '<span class="filter-label">Year</span>';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'year-btn active';
+  allBtn.dataset.year = 'all';
+  allBtn.textContent = 'All';
+  allBtn.onclick = () => setYear('all');
+  yearDiv.appendChild(allBtn);
+
   const years = [...new Set(trips.map(t => t.year))].sort();
   years.forEach(y => {
     const btn = document.createElement('button');
@@ -43,40 +69,37 @@ function applyData(data) {
     btn.textContent = y;
     btn.style.borderColor = yearColors[y] || '#ccc';
     btn.onclick = () => setYear(String(y));
-    filters.appendChild(btn);
+    yearDiv.appendChild(btn);
   });
-  filters.querySelector('[data-year="all"]').onclick = () => setYear('all');
+  filters.appendChild(yearDiv);
 
-  currentYear = 'all';
-  drawRoutes();
-  renderList();
-  if (trips.length) fitAll();
-}
+  // State filter
+  const states = [...new Set(trips.flatMap(t => t.states || []))].sort();
+  if (states.length) {
+    const stateDiv = document.createElement('div');
+    stateDiv.className = 'filter-row';
+    stateDiv.innerHTML = '<span class="filter-label">State</span>';
+    const sel = document.createElement('select');
+    sel.id = 'state-filter';
+    sel.innerHTML = '<option value="all">All states</option>' + states.map(s => `<option value="${s}">${s}</option>`).join('');
+    sel.onchange = () => { currentState = sel.value; drawRoutes(); renderList(); };
+    stateDiv.appendChild(sel);
+    filters.appendChild(stateDiv);
+  }
 
-function drawRoutes() {
-  layers.routes.forEach(l => map.removeLayer(l));
-  layers.markers.forEach(l => map.removeLayer(l));
-  layers.routes = [];
-  layers.markers = [];
-
-  const filtered = currentYear === 'all' ? trips : trips.filter(t => String(t.year) === currentYear);
-  filtered.forEach(t => {
-    const color = yearColors[t.year] || '#666';
-    (t.routes || []).forEach(coords => {
-      if (!coords || coords.length < 2) return;
-      const line = L.polyline(coords, { color, weight: 3, opacity: 0.75 }).addTo(map);
-      layers.routes.push(line);
-    });
-    if (t.lat && t.lng) {
-      const title = t.name || `Trip ${t.id}`;
-      const m = L.circleMarker([t.lat, t.lng], {
-        radius: 6, color, fillColor: color, fillOpacity: 0.9, weight: 2
-      }).addTo(map);
-      m.bindPopup(`<b>${title} (${t.year})</b><br>${t.start} – ${t.end}<br>${t.nights} nights`);
-      m.on('click', () => focusTrip(t, false));
-      layers.markers.push(m);
-    }
-  });
+  // Multi-stop toggle
+  const multiDiv = document.createElement('div');
+  multiDiv.className = 'filter-row';
+  const chk = document.createElement('input');
+  chk.type = 'checkbox';
+  chk.id = 'multi-only';
+  chk.onchange = () => { multiOnly = chk.checked; drawRoutes(); renderList(); };
+  const lab = document.createElement('label');
+  lab.htmlFor = 'multi-only';
+  lab.textContent = ' Multi-stop road trips only';
+  multiDiv.appendChild(chk);
+  multiDiv.appendChild(lab);
+  filters.appendChild(multiDiv);
 }
 
 function setYear(y) {
@@ -84,29 +107,85 @@ function setYear(y) {
   document.querySelectorAll('.year-btn').forEach(b => b.classList.toggle('active', b.dataset.year === y));
   drawRoutes();
   renderList();
-  if (y === 'all' && trips.length) fitAll();
+}
+
+function filteredTrips() {
+  return trips.filter(t => {
+    if (currentYear !== 'all' && String(t.year) !== currentYear) return false;
+    if (currentState !== 'all' && !(t.states || []).includes(currentState)) return false;
+    if (multiOnly && (t.stops || 0) < 3) return false;
+    return true;
+  });
+}
+
+function drawRoutes() {
+  layers.routes.forEach(l => map.removeLayer(l));
+  layers.markers.forEach(l => map.removeLayer(l));
+  layers.stopMarkers.forEach(l => map.removeLayer(l));
+  layers.routes = [];
+  layers.markers = [];
+  layers.stopMarkers = [];
+
+  const filtered = filteredTrips();
+  filtered.forEach(t => {
+    const color = yearColors[t.year] || '#666';
+    (t.routes || []).forEach(coords => {
+      if (!coords || coords.length < 2) return;
+      const line = L.polyline(coords, { color, weight: 3, opacity: 0.75 }).addTo(map);
+      layers.routes.push(line);
+    });
+
+    // Destination marker
+    if (t.lat && t.lng) {
+      const m = L.circleMarker([t.lat, t.lng], {
+        radius: 7, color, fillColor: color, fillOpacity: 0.9, weight: 2
+      }).addTo(map);
+      m.bindPopup(popupHtml(t));
+      layers.markers.push(m);
+    }
+
+    // Stop markers
+    (t.stop_details || []).forEach((s, i) => {
+      if (!s.lat || !s.lng) return;
+      const sm = L.circleMarker([s.lat, s.lng], {
+        radius: 4, color: '#fff', fillColor: color, fillOpacity: 0.85, weight: 1.5
+      }).addTo(map);
+      sm.bindPopup(`<b>${i + 1}. ${s.name}</b><br>${s.city || ''}, ${s.state || ''}<br>${s.elev_ft ? Math.round(s.elev_ft) + ' ft' : ''}<br>${s.miles_from_prev ? s.miles_from_prev + ' mi' : ''}`);
+      layers.stopMarkers.push(sm);
+    });
+  });
+}
+
+function popupHtml(t) {
+  const title = t.name || `Trip ${t.id}`;
+  let html = `<b>${title} (${t.year})</b><br>${t.start} – ${t.end}<br>`;
+  html += `${t.nights} nights · ${t.stops} stops`;
+  if (t.total_miles) html += ` · ${t.total_miles.toLocaleString()} mi`;
+  if (t.states && t.states.length) html += `<br>States: ${t.states.join(', ')}`;
+  if (t.max_elev) html += `<br>Elev: ${Math.round(t.min_elev)}–${Math.round(t.max_elev)} ft`;
+  return html;
 }
 
 function renderList() {
   const list = document.getElementById('trip-list');
   list.innerHTML = '';
-  const filtered = currentYear === 'all' ? trips : trips.filter(t => String(t.year) === currentYear);
-  filtered.sort((a, b) => b.start.localeCompare(a.start));
-
+  const filtered = filteredTrips();
   if (!filtered.length) {
-    list.innerHTML = '<div style="padding:16px;color:#888;font-size:13px;">No trips loaded.<br>Use “Load trips file” to open a private trips.json.</div>';
+    list.innerHTML = '<div style="padding:16px;color:#666">No trips match the filters.</div>';
     return;
   }
-
   filtered.forEach(t => {
     const el = document.createElement('div');
     el.className = 'trip-item';
     const title = t.name || `Trip ${t.id}`;
+    let meta = `${t.start} – ${t.end}<br>${t.nights} night${t.nights !== 1 ? 's' : ''} · ${t.stops} stop${t.stops !== 1 ? 's' : ''}`;
+    if (t.total_miles) meta += ` · ${t.total_miles.toLocaleString()} mi`;
+    if (t.states && t.states.length) meta += `<br>${t.states.join(', ')}`;
     el.innerHTML = `
       <div class="dot" style="background:${yearColors[t.year] || '#666'}"></div>
       <div>
         <div class="title">${title} · ${t.year}</div>
-        <div class="meta">${t.start} – ${t.end}<br>${t.nights} night${t.nights !== 1 ? 's' : ''} · ${t.stops} stop${t.stops !== 1 ? 's' : ''}</div>
+        <div class="meta">${meta}</div>
       </div>`;
     el.onclick = () => focusTrip(t);
     list.appendChild(el);
@@ -122,12 +201,43 @@ function focusTrip(t, openPopup = true) {
   }
   if (openPopup && t.lat && t.lng) {
     if (activePopup) map.closePopup(activePopup);
-    const title = t.name || `Trip ${t.id}`;
     activePopup = L.popup()
       .setLatLng([t.lat, t.lng])
-      .setContent(`<b>${title} (${t.year})</b><br>${t.start} – ${t.end}<br>${t.nights} nights · ${t.stops} stop${t.stops !== 1 ? 's' : ''}`)
+      .setContent(popupHtml(t) + itineraryHtml(t))
       .openOn(map);
   }
+  showItinerary(t);
+}
+
+function itineraryHtml(t) {
+  if (!t.stop_details || !t.stop_details.length) return '';
+  let html = '<hr style="margin:6px 0"><b>Itinerary</b><ol style="margin:4px 0 0 16px;padding:0;font-size:13px">';
+  t.stop_details.forEach(s => {
+    html += `<li>${s.name}${s.city ? ' (' + s.city + ')' : ''}</li>`;
+  });
+  html += '</ol>';
+  return html;
+}
+
+function showItinerary(t) {
+  let panel = document.getElementById('itinerary-panel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'itinerary-panel';
+    document.getElementById('sidebar').appendChild(panel);
+  }
+  if (!t.stop_details || !t.stop_details.length) {
+    panel.innerHTML = '';
+    panel.style.display = 'none';
+    return;
+  }
+  panel.style.display = 'block';
+  let html = `<div class="itin-header">${t.name} itinerary</div><ol>`;
+  t.stop_details.forEach(s => {
+    html += `<li><b>${s.name}</b><br><span class="itin-meta">${s.city || ''}, ${s.state || ''} · ${s.miles_from_prev || 0} mi${s.elev_ft ? ' · ' + Math.round(s.elev_ft) + ' ft' : ''}</span></li>`;
+  });
+  html += '</ol>';
+  panel.innerHTML = html;
 }
 
 function fitAll() {

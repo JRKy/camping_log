@@ -95,3 +95,46 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, san
 }
 .upload-btn:hover { opacity: 0.9; }
 #file-status { color: #666; font-size: 12px; }
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 6px;
+}
+.filter-label {
+  font-size: 12px;
+  color: #666;
+  min-width: 36px;
+}
+#state-filter {
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+#itinerary-panel {
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+  max-height: 40%;
+  overflow-y: auto;
+  font-size: 13px;
+  background: #fafafa;
+}
+.itin-header {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.itin-meta {
+  color: #666;
+  font-size: 12px;
+}
+#itinerary-panel ol {
+  margin: 0;
+  padding-left: 18px;
+}
+#itinerary-panel li {
+  margin-bottom: 6px;
+}
