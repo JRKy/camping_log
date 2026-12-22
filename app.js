@@ -300,17 +300,92 @@ function fitAll() {
   if (all.length) map.fitBounds(L.latLngBounds(all), { padding: [30, 30] });
 }
 
+
+function exportCSV() {
+  if (!trips.length) { alert('Load trips first'); return; }
+  const rows = [['Year','Trip','Start','End','Nights','Stops','TotalMiles','States','StartElev','EndElev','HighElev','LowElev','StopName','StopLat','StopLng','StopElev','MilesFromPrev']];
+  trips.forEach(t => {
+    const elevs = (t.stop_details || []).map(s => s.elev_ft).filter(e => e != null);
+    const startE = elevs[0] || '';
+    const endE = elevs[elevs.length-1] || '';
+    const high = elevs.length ? Math.max(...elevs) : '';
+    const low = elevs.length ? Math.min(...elevs) : '';
+    (t.stop_details || []).forEach(s => {
+      rows.push([
+        t.year, t.name, t.start, t.end, t.nights, t.stops, t.total_miles || '',
+        (t.states || []).join(';'), startE, endE, high, low,
+        s.name || '', s.lat || '', s.lng || '', s.elev_ft || '', s.miles_from_prev || ''
+      ]);
+    });
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'camping-trips.csv';
+  a.click();
+}
+
+function importCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) return;
+  const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g,''));
+  const groups = {};
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].match(/(".*?"|[^,]+)(?=,|$)/g) || [];
+    const row = {};
+    headers.forEach((h, idx) => row[h] = (cols[idx] || '').replace(/^"|"$/g,''));
+    const key = row.Year + '|' + row.Trip;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(row);
+  }
+  const newTrips = [];
+  Object.entries(groups).forEach(([key, rows]) => {
+    const r0 = rows[0];
+    const stops = rows.map(r => ({
+      name: r.StopName,
+      lat: parseFloat(r.StopLat) || null,
+      lng: parseFloat(r.StopLng) || null,
+      elev_ft: parseFloat(r.StopElev) || null,
+      miles_from_prev: parseFloat(r.MilesFromPrev) || 0
+    })).filter(s => s.lat);
+    const route = stops.map(s => [s.lat, s.lng]);
+    newTrips.push({
+      id: newTrips.length + 1,
+      year: parseInt(r0.Year) || 0,
+      name: r0.Trip,
+      start: r0.Start,
+      end: r0.End,
+      nights: parseInt(r0.Nights) || 0,
+      stops: stops.length,
+      total_miles: parseFloat(r0.TotalMiles) || 0,
+      states: (r0.States || '').split(';').filter(Boolean),
+      lat: route.length ? route[route.length-1][0] : null,
+      lng: route.length ? route[route.length-1][1] : null,
+      routes: route.length > 1 ? [route] : [],
+      stop_details: stops
+    });
+  });
+  applyData({ trips: newTrips, homes: homes, years: yearColors });
+  document.getElementById('file-status').textContent = `Imported ${newTrips.length} trips from CSV`;
+}
+
 document.getElementById('file-input').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      applyData(data);
-      document.getElementById('file-status').textContent = `Loaded ${data.trips?.length || 0} trips`;
-    } catch (err) {
-      document.getElementById('file-status').textContent = 'Invalid JSON';
+    const text = reader.result;
+    if (file.name.endsWith('.csv') || text.trim().startsWith('Year,')) {
+      importCSV(text);
+    } else {
+      try {
+        const data = JSON.parse(text);
+        applyData(data);
+        document.getElementById('file-status').textContent = `Loaded ${data.trips?.length || 0} trips`;
+      } catch (err) {
+        document.getElementById('file-status').textContent = 'Invalid file';
+      }
     }
   };
   reader.readAsText(file);
@@ -405,3 +480,6 @@ function addShowAll() {
   if (filters) filters.appendChild(btn);
 }
 setTimeout(addShowAll, 200);
+
+document.getElementById("export-csv").onclick = exportCSV;
+
