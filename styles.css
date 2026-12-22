@@ -212,3 +212,21 @@ html, body {
 .popup-row {
   margin: 2px 0;
 }
+
+/* Keep year buttons from stretching */
+.year-btn {
+  flex: 0 0 auto;
+}
+#filters .year-btn {
+  width: auto;
+}
+
+/* Push Leaflet controls away from the sidebar */
+.leaflet-top.leaflet-left {
+  margin-left: 360px;
+}
+@media (max-width: 700px) {
+  .leaflet-top.leaflet-left {
+    margin-left: 12px;
+  }
+}
