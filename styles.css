@@ -186,3 +186,29 @@ html, body {
   }
   #sidebar.collapsed { transform: translateY(calc(100% - 56px)); }
 }
+
+/* Leaflet popup theming */
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  padding: 0;
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.popup-title {
+  font-weight: 650;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+.popup-sub {
+  color: #666;
+  font-size: 12.5px;
+  margin-bottom: 6px;
+}
+.popup-row {
+  margin: 2px 0;
+}

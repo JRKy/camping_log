@@ -160,14 +160,19 @@ function drawRoutes() {
 
 function popupHtml(t) {
   const title = t.name || `Trip ${t.id}`;
-  let html = `<b>${title} (${t.year})</b><br>${t.start} – ${t.end}<br>`;
-  html += `${t.nights} nights · ${t.stops} stops`;
+  let html = `<div class="popup">`;
+  html += `<div class="popup-title">${title}</div>`;
+  html += `<div class="popup-sub">${t.year} · ${t.start} – ${t.end}</div>`;
+  html += `<div class="popup-row">${t.nights} nights · ${t.stops} stops</div>`;
   if (t.total_miles) {
     const oneWay = Math.round(t.total_miles / 2);
-    html += `<br>${oneWay.toLocaleString()} mi one-way · ${t.total_miles.toLocaleString()} mi round-trip`;
+    html += `<div class="popup-row">${oneWay.toLocaleString()} mi one-way · ${t.total_miles.toLocaleString()} mi round-trip</div>`;
   }
-  if (t.states && t.states.length) html += `<br>States: ${t.states.join(', ')}`;
-  if (t.max_elev) html += `<br>Elev: ${Math.round(t.min_elev)}–${Math.round(t.max_elev)} ft`;
+  if (t.states && t.states.length) html += `<div class="popup-row">States: ${t.states.join(', ')}</div>`;
+  if (t.min_elev != null && t.max_elev != null) {
+    html += `<div class="popup-row">Elevation: ${Math.round(t.min_elev).toLocaleString()} – ${Math.round(t.max_elev).toLocaleString()} ft</div>`;
+  }
+  html += `</div>`;
   return html;
 }
 
