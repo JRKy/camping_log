@@ -2,215 +2,168 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trip Poster</title>
 <style>
-  @page { size: letter landscape; margin: 0.3in; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #ddd; }
-  .poster {
-    width: 10.2in;
-    height: 7.7in;
-    margin: 10px auto;
-    background: linear-gradient(135deg, #1a3a2a 0%, #2d5a3d 100%);
-    color: #fff;
-    padding: 0.3in;
-    position: relative;
-    overflow: hidden;
-  }
-  .poster::after {
-    content: "";
-    position: absolute;
-    top: -50px; right: -50px;
-    width: 200px; height: 200px;
-    background: rgba(196,163,90,0.15);
-    border-radius: 50%;
-  }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
-  .header h1, .header input {
-    font-size: 26px; font-weight: 700; color: #fff; background: transparent; border: none;
-    letter-spacing: 1px; text-transform: uppercase; width: 100%;
-  }
-  .header input:focus { outline: none; }
-  .header .meta { font-size: 12px; color: #c4a35a; text-align: right; }
-  .big-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-  .big-stat {
-    background: rgba(255,255,255,0.1);
-    border-radius: 8px;
-    padding: 12px;
-    text-align: center;
-    border: 1px solid rgba(196,163,90,0.3);
-  }
-  .big-stat .num { font-size: 32px; font-weight: 700; color: #c4a35a; }
-  .big-stat .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
-  .content { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
-  .card {
-    background: rgba(255,255,255,0.08);
-    border-radius: 8px;
-    padding: 12px;
-  }
-  .card h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #c4a35a; margin-bottom: 8px; }
-  .highlight-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
-  .highlight-item .icon { width: 28px; height: 28px; background: #c4a35a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
-  .year-bars { display: flex; flex-direction: column; gap: 6px; }
-  .year-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-  .year-bar .yr { width: 40px; font-weight: 600; }
-  .year-bar .bar { flex: 1; height: 16px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
-  .year-bar .fill { height: 100%; background: #c4a35a; border-radius: 3px; }
-  .year-bar .val { width: 80px; text-align: right; opacity: 0.8; }
-  .footer { position: absolute; bottom: 0.25in; left: 0.3in; right: 0.3in; font-size: 10px; color: rgba(255,255,255,0.5); display: flex; justify-content: space-between; }
-  .print-btn { position: fixed; top: 10px; right: 10px; padding: 8px 16px; background: #c4a35a; color: #1a3a2a; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
-  @media print { body { background: #fff; } .poster { margin: 0; } .print-btn { display: none; } }
+@page { size: letter landscape; margin: 0.3in; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, sans-serif; background: #ccc; }
+.poster { width: 10in; height: 7.5in; margin: 10px auto; background: linear-gradient(135deg, #1a3a2a, #2d5a3d); color: #fff; padding: 0.3in; position: relative; overflow: hidden; }
+.header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.header input { font-size: 24px; font-weight: 700; color: #fff; background: transparent; border: none; text-transform: uppercase; width: 70%; }
+.header .meta { font-size: 12px; color: #c4a35a; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: rgba(255,255,255,0.1); border-radius: 6px; padding: 10px; text-align: center; border: 1px solid rgba(196,163,90,0.3); }
+.stat .num { font-size: 28px; font-weight: 700; color: #c4a35a; }
+.stat .label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card { background: rgba(255,255,255,0.08); border-radius: 6px; padding: 10px; }
+.card h3 { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #c4a35a; margin-bottom: 6px; }
+.item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+.icon { width: 24px; height: 24px; background: #c4a35a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.year-bar { display: flex; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 4px; }
+.year-bar .yr { width: 36px; }
+.year-bar .bar { flex: 1; height: 14px; background: rgba(255,255,255,0.1); border-radius: 2px; }
+.year-bar .fill { height: 100%; background: #c4a35a; }
+#map { width: 100%; height: 160px; background: #0d1f15; border-radius: 4px; }
+.footer { position: absolute; bottom: 0.2in; left: 0.3in; right: 0.3in; font-size: 9px; color: rgba(255,255,255,0.5); display: flex; justify-content: space-between; }
+.print-btn { position: fixed; top: 10px; right: 10px; padding: 8px 16px; background: #c4a35a; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+@media print { body { background: #fff; } .poster { margin: 0; } .print-btn { display: none; } }
 </style>
 </head>
 <body>
 <button class="print-btn" onclick="window.print()">Print</button>
 <div class="poster">
   <div class="header">
-    <div style="flex:1"><input type="text" id="title" value="Camping Trips"></div>
+    <input type="text" id="title" value="Camping Trips">
     <div class="meta" id="meta"></div>
   </div>
-  <div class="big-stats" id="stats"></div>
-  <div class="content">
-    <div class="card" style="grid-column: span 1;">
-      <h3>Highlights</h3>
-      <div id="highlights"></div>
-    </div>
-    <div class="card">
-      <h3>Parks Visited</h3>
-      <svg id="map" viewBox="0 0 960 600" style="width:100%;height:180px;background:rgba(0,0,0,0.2);border-radius:4px;"></svg>
-    </div>
+  <div class="stats" id="stats"></div>
+  <div class="grid">
+    <div class="card"><h3>Highlights</h3><div id="highlights"></div></div>
+    <div class="card"><h3>Parks & States</h3><svg id="map" viewBox="0 0 800 400"></svg></div>
   </div>
-  <div class="card" style="margin-top:10px;">
-    <h3>By Year</h3>
-    <div class="year-bars" id="years"></div>
-  </div>
+  <div class="card" style="margin-top:8px;"><h3>By Year</h3><div id="years"></div></div>
   <div class="footer"><span id="generated"></span><span id="filter"></span></div>
 </div>
 <script>
-const data = JSON.parse(localStorage.getItem('poster-data') || '{}');
-const trips = data.trips || [];
+var data = JSON.parse(localStorage.getItem('poster-data') || '{}');
+var trips = data.trips || [];
 document.getElementById('filter').textContent = data.filterLabel || '';
 document.getElementById('generated').textContent = new Date().toLocaleDateString();
 
 if (trips.length) {
-  const years = [...new Set(trips.map(t => t.year))].sort();
-  const totalNights = trips.reduce((s, t) => s + (t.nights || 0), 0);
-  const totalMiles = Math.round(trips.reduce((s, t) => s + (t.total_miles || 0), 0));
-  const states = new Set(trips.flatMap(t => t.states || []));
-  const longest = trips.reduce((a, t) => (t.total_miles || 0) > (a.total_miles || 0) ? t : a, trips[0]);
-  const mostNights = trips.reduce((a, t) => (t.nights || 0) > (a.nights || 0) ? t : a, trips[0]);
-
-  let maxGain = { delta: 0, name: '' }, maxLoss = { delta: 0, name: '' };
-  trips.forEach(t => {
-    const start = t.stop_details?.[0]?.fromElev;
-    if (start == null) return;
-    (t.stop_details || []).filter(s => s.elev_ft != null && !s.name?.includes('Home')).forEach(s => {
-      const d = Math.round(s.elev_ft) - Math.round(start);
+  var years = [];
+  trips.forEach(function(t) { if (years.indexOf(t.year) < 0) years.push(t.year); });
+  years.sort();
+  var totalNights = 0, totalMiles = 0;
+  var states = {};
+  trips.forEach(function(t) {
+    totalNights += t.nights || 0;
+    totalMiles += t.total_miles || 0;
+    (t.states || []).forEach(function(s) { states[s] = 1; });
+  });
+  var longest = trips[0], mostNights = trips[0];
+  trips.forEach(function(t) {
+    if ((t.total_miles || 0) > (longest.total_miles || 0)) longest = t;
+    if ((t.nights || 0) > (mostNights.nights || 0)) mostNights = t;
+  });
+  var maxGain = { delta: 0, name: '' }, maxLoss = { delta: 0, name: '' };
+  trips.forEach(function(t) {
+    var start = t.stop_details && t.stop_details[0] && t.stop_details[0].fromElev;
+    if (!start) return;
+    (t.stop_details || []).forEach(function(s) {
+      if (!s.elev_ft || (s.name && s.name.indexOf('Home') >= 0)) return;
+      var d = Math.round(s.elev_ft) - Math.round(start);
       if (d > maxGain.delta) maxGain = { delta: d, name: s.name };
       if (d < maxLoss.delta) maxLoss = { delta: d, name: s.name };
     });
   });
-
-  const counts = {};
-  trips.forEach(t => (t.stop_details || []).forEach(s => {
-    if (s.name && !s.name.includes('Home') && (s.nights || 0) > 0) counts[s.name] = (counts[s.name] || 0) + 1;
-  }));
-  const mostVisited = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-
-  document.getElementById('meta').innerHTML = years.length === 1 ? years[0] : `${years[0]} – ${years[years.length-1]}`;
-
-  document.getElementById('stats').innerHTML = `
-    <div class="big-stat"><div class="num">${trips.length}</div><div class="label">Trips</div></div>
-    <div class="big-stat"><div class="num">${totalNights}</div><div class="label">Nights</div></div>
-    <div class="big-stat"><div class="num">${(totalMiles/1000).toFixed(1)}k</div><div class="label">Miles</div></div>
-    <div class="big-stat"><div class="num">${states.size}</div><div class="label">States</div></div>
-  `;
-
-  let h = '';
-  if (longest?.name) h += `<div class="highlight-item"><div class="icon">📍</div><div><b>${longest.name}</b><br>${Math.round(longest.total_miles||0).toLocaleString()} mi</div></div>`;
-  if (mostNights?.name) h += `<div class="highlight-item"><div class="icon">🌙</div><div><b>${mostNights.name}</b><br>${mostNights.nights} nights</div></div>`;
-  if (maxGain.delta > 0) h += `<div class="highlight-item"><div class="icon">⬆</div><div><b>+${maxGain.delta.toLocaleString()} ft</b><br>${maxGain.name}</div></div>`;
-  if (maxLoss.delta < 0) h += `<div class="highlight-item"><div class="icon">⬇</div><div><b>${maxLoss.delta.toLocaleString()} ft</b><br>${maxLoss.name}</div></div>`;
-  if (mostVisited) h += `<div class="highlight-item"><div class="icon">★</div><div><b>${mostVisited[0]}</b><br>${mostVisited[1]} stays</div></div>`;
-  document.getElementById('highlights').innerHTML = h || '<div>No data</div>';
-
-  const byYear = {};
-  trips.forEach(t => {
-    if (!byYear[t.year]) byYear[t.year] = { miles: 0 };
-    byYear[t.year].miles += t.total_miles || 0;
+  var counts = {};
+  trips.forEach(function(t) {
+    (t.stop_details || []).forEach(function(s) {
+      if (s.name && s.name.indexOf('Home') < 0 && s.nights > 0) counts[s.name] = (counts[s.name] || 0) + 1;
+    });
   });
-  const maxMiles = Math.max(...Object.values(byYear).map(d => d.miles));
-  document.getElementById('years').innerHTML = Object.entries(byYear).sort().map(([y, d]) =>
-    `<div class="year-bar"><span class="yr">${y}</span><div class="bar"><div class="fill" style="width:${(d.miles/maxMiles*100)}%"></div></div><span class="val">${Math.round(d.miles).toLocaleString()} mi</span></div>`
-  ).join('');
+  var mostVisited = null, maxCount = 0;
+  for (var k in counts) { if (counts[k] > maxCount) { maxCount = counts[k]; mostVisited = k; } }
+
+  document.getElementById('meta').textContent = years.length === 1 ? years[0] : years[0] + ' - ' + years[years.length-1];
+  document.getElementById('stats').innerHTML =
+    '<div class="stat"><div class="num">' + trips.length + '</div><div class="label">Trips</div></div>' +
+    '<div class="stat"><div class="num">' + totalNights + '</div><div class="label">Nights</div></div>' +
+    '<div class="stat"><div class="num">' + Math.round(totalMiles/1000) + 'k</div><div class="label">Miles</div></div>' +
+    '<div class="stat"><div class="num">' + Object.keys(states).length + '</div><div class="label">States</div></div>';
+
+  var h = '';
+  if (longest) h += '<div class="item"><div class="icon">></div><div><b>' + longest.name + '</b><br>' + Math.round(longest.total_miles||0).toLocaleString() + ' mi</div></div>';
+  if (mostNights) h += '<div class="item"><div class="icon">*</div><div><b>' + mostNights.name + '</b><br>' + mostNights.nights + ' nights</div></div>';
+  if (maxGain.delta > 0) h += '<div class="item"><div class="icon">+</div><div><b>+' + maxGain.delta.toLocaleString() + ' ft</b><br>' + maxGain.name + '</div></div>';
+  if (maxLoss.delta < 0) h += '<div class="item"><div class="icon">-</div><div><b>' + maxLoss.delta.toLocaleString() + ' ft</b><br>' + maxLoss.name + '</div></div>';
+  if (mostVisited) h += '<div class="item"><div class="icon">#</div><div><b>' + mostVisited + '</b><br>' + maxCount + ' stays</div></div>';
+  document.getElementById('highlights').innerHTML = h;
+
+  var byYear = {};
+  trips.forEach(function(t) {
+    if (!byYear[t.year]) byYear[t.year] = 0;
+    byYear[t.year] += t.total_miles || 0;
+  });
+  var maxM = 0;
+  for (var y in byYear) if (byYear[y] > maxM) maxM = byYear[y];
+  var yhtml = '';
+  Object.keys(byYear).sort().forEach(function(y) {
+    yhtml += '<div class="year-bar"><span class="yr">' + y + '</span><div class="bar"><div class="fill" style="width:' + (byYear[y]/maxM*100) + '%"></div></div><span>' + Math.round(byYear[y]).toLocaleString() + '</span></div>';
+  });
+  document.getElementById('years').innerHTML = yhtml;
+
+  // Map
+  var stateXY = { CO:[400,220], WY:[340,160], MT:[300,110], KS:[420,240], IN:[520,220], PA:[600,200], NY:[620,160], OH:[560,210], IL:[500,220], NM:[340,280] };
+  var svg = document.getElementById('map');
+  for (var st in stateXY) {
+    var xy = stateXY[st];
+    var vis = states[st];
+    var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', xy[0]); c.setAttribute('cy', xy[1]);
+    c.setAttribute('r', vis ? 22 : 5);
+    c.setAttribute('fill', vis ? '#c4a35a' : 'rgba(255,255,255,0.15)');
+    svg.appendChild(c);
+    if (vis) {
+      var tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tx.setAttribute('x', xy[0]); tx.setAttribute('y', xy[1]+4);
+      tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('fill', '#1a3a2a');
+      tx.setAttribute('font-size', '10'); tx.setAttribute('font-weight', '700');
+      tx.textContent = st;
+      svg.appendChild(tx);
+    }
+  }
+  var parks = {};
+  trips.forEach(function(t) {
+    (t.stop_details || []).forEach(function(s) {
+      if (!s.lat || !s.lng || (s.name && s.name.indexOf('Home') >= 0) || !(s.nights > 0)) return;
+      var key = Math.round(s.lat) + ',' + Math.round(s.lng);
+      if (!parks[key]) parks[key] = { n: 0, lat: s.lat, lng: s.lng };
+      parks[key].n++;
+    });
+  });
+  for (var pk in parks) {
+    var p = parks[pk];
+    var px = (p.lng + 125) * 6.2;
+    var py = (50 - p.lat) * 7;
+    if (px < 40 || px > 760 || py < 40 || py > 360) continue;
+    var pc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    pc.setAttribute('cx', px); pc.setAttribute('cy', py);
+    pc.setAttribute('r', Math.min(4 + p.n * 2, 12));
+    pc.setAttribute('fill', '#fff');
+    svg.appendChild(pc);
+    if (p.n > 1) {
+      var pt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      pt.setAttribute('x', px); pt.setAttribute('y', py+3);
+      pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('fill', '#1a3a2a');
+      pt.setAttribute('font-size', '8'); pt.setAttribute('font-weight', '700');
+      pt.textContent = p.n;
+      svg.appendChild(pt);
+    }
+  }
 }
-
-  // Simple US map with state highlights and park clusters
-  const stateCoords = {
-    CO: [500, 280], WY: [420, 200], MT: [380, 140], KS: [520, 300],
-    IN: [650, 280], PA: [750, 250], NY: [780, 200], OH: [700, 260],
-    IL: [620, 280], NM: [420, 360]
-  };
-  const visitedStates = new Set(trips.flatMap(t => t.states || []));
-  
-  // Draw state dots
-  const svg = document.getElementById('map');
-  Object.entries(stateCoords).forEach(([st, [x, y]]) => {
-    const visited = visitedStates.has(st);
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', x);
-    circle.setAttribute('cy', y);
-    circle.setAttribute('r', visited ? 18 : 8);
-    circle.setAttribute('fill', visited ? '#c4a35a' : 'rgba(255,255,255,0.15)');
-    svg.appendChild(circle);
-    if (visited) {
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', x);
-      text.setAttribute('y', y + 4);
-      text.setAttribute('text-anchor', 'middle');
-      text.setAttribute('fill', '#1a3a2a');
-      text.setAttribute('font-size', '10');
-      text.setAttribute('font-weight', '700');
-      text.textContent = st;
-      svg.appendChild(text);
-    }
-  });
-
-  // Cluster parks by rounded coords
-  const parks = {};
-  trips.forEach(t => (t.stop_details || []).forEach(s => {
-    if (!s.lat || !s.lng || s.name?.includes('Home') || !(s.nights > 0)) return;
-    const key = Math.round(s.lat * 2) / 2 + ',' + Math.round(s.lng * 2) / 2;
-    if (!parks[key]) parks[key] = { count: 0, name: s.name, lat: s.lat, lng: s.lng };
-    parks[key].count++;
-  }));
-
-  // Plot park clusters (simple projection)
-  Object.values(parks).forEach(p => {
-    const x = (p.lng + 125) * 8;
-    const y = (50 - p.lat) * 10;
-    if (x < 0 || x > 960 || y < 0 || y > 600) return;
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', x);
-    circle.setAttribute('cy', y);
-    circle.setAttribute('r', Math.min(6 + p.count * 2, 16));
-    circle.setAttribute('fill', '#fff');
-    circle.setAttribute('opacity', '0.9');
-    svg.appendChild(circle);
-    if (p.count > 1) {
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', x);
-      text.setAttribute('y', y + 3);
-      text.setAttribute('text-anchor', 'middle');
-      text.setAttribute('fill', '#1a3a2a');
-      text.setAttribute('font-size', '9');
-      text.setAttribute('font-weight', '700');
-      text.textContent = p.count;
-      svg.appendChild(text);
-    }
-  });
-
 </script>
 </body>
 </html>
