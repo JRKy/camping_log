@@ -13,9 +13,9 @@ body { font-family: -apple-system, sans-serif; background: #ccc; }
 .header { display: flex; justify-content: space-between; margin-bottom: 12px; }
 .header input { font-size: 24px; font-weight: 700; color: #fff; background: transparent; border: none; text-transform: uppercase; width: 70%; }
 .header .meta { font-size: 12px; color: #c4a35a; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
 .stat { background: rgba(255,255,255,0.1); border-radius: 6px; padding: 10px; text-align: center; border: 1px solid rgba(196,163,90,0.3); }
-.stat .num { font-size: 28px; font-weight: 700; color: #c4a35a; }
+.stat .num { font-size: 22px; font-weight: 700; color: #c4a35a; }
 .stat .label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .card { background: rgba(255,255,255,0.08); border-radius: 6px; padding: 10px; }
@@ -93,11 +93,15 @@ if (trips.length) {
   for (var k in counts) { if (counts[k] > maxCount) { maxCount = counts[k]; mostVisited = k; } }
 
   document.getElementById('meta').textContent = years.length === 1 ? years[0] : years[0] + ' - ' + years[years.length-1];
+  var avgNights = Math.round(totalNights / trips.length);
+  var avgMiles = Math.round(totalMiles / trips.length);
   document.getElementById('stats').innerHTML =
     '<div class="stat"><div class="num">' + trips.length + '</div><div class="label">Trips</div></div>' +
     '<div class="stat"><div class="num">' + totalNights + '</div><div class="label">Nights</div></div>' +
-    '<div class="stat"><div class="num">' + Math.round(totalMiles/1000) + 'k</div><div class="label">Miles</div></div>' +
-    '<div class="stat"><div class="num">' + Object.keys(states).length + '</div><div class="label">States</div></div>';
+    '<div class="stat"><div class="num">' + totalMiles.toLocaleString() + '</div><div class="label">Miles</div></div>' +
+    '<div class="stat"><div class="num">' + Object.keys(states).length + '</div><div class="label">States</div></div>' +
+    '<div class="stat"><div class="num">' + avgNights + '</div><div class="label">Avg Nights</div></div>' +
+    '<div class="stat"><div class="num">' + avgMiles + '</div><div class="label">Avg Miles</div></div>';
 
   var h = '';
   if (longest) h += '<div class="item"><div class="icon">></div><div><b>' + longest.name + '</b><br>' + Math.round(longest.total_miles||0).toLocaleString() + ' mi</div></div>';
