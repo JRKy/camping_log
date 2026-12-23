@@ -387,6 +387,8 @@ function importCSV(text) {
     stops.forEach(s => route.push([s.lat, s.lng]));
     const totalMiles = stops.reduce((s, x) => s + (x.miles_from_prev || 0), 0);
     const nights = stops.reduce((s, x) => s + (x.nights || 0), 0);
+    const overnightStops = stops.filter(s => (s.nights || 0) > 0).length;
+    const stopCount = overnightStops || stops.filter(s => s.name && !s.name.includes('Home')).length || stops.length;
     newTrips.push({
       id: parseInt(r0.TripID) || newTrips.length + 1,
       year: parseInt(r0.Year) || 0,
@@ -394,7 +396,7 @@ function importCSV(text) {
       start: r0.DepartDate || '',
       end: rows[rows.length-1].ArriveDate || r0.ArriveDate || '',
       nights: nights,
-      stops: stops.length,
+      stops: stopCount,
       total_miles: Math.round(totalMiles * 10) / 10,
       states: [],
       lat: route.length ? route[route.length-1][0] : null,
