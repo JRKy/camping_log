@@ -151,15 +151,23 @@ if (trips.length) {
     bounds.push([p.lat, p.lng]);
   }
   if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] });
-  // State labels
-  var stateCenters = { CO:[39,-105.5], WY:[43,-107.5], MT:[47,-110], KS:[38.5,-98], IN:[40,-86], PA:[41,-77.5], NY:[43,-75], OH:[40.5,-82.5], IL:[40,-89], NM:[34.5,-106] };
-  for (var st in states) {
-    var c = stateCenters[st];
-    if (c) {
-      L.circleMarker(c, { radius: 40, fillColor: '#c4a35a', fillOpacity: 0.4, color: '#c4a35a', weight: 3 }).addTo(map);
-      L.marker(c, { icon: L.divIcon({ className: '', html: '<div style="background:#c4a35a;color:#1a3a2a;padding:2px 6px;border-radius:3px;font-size:12px;font-weight:700;">' + st + '</div>', iconSize: [40, 20], iconAnchor: [20, 10] }) }).addTo(map);
-    }
-  }
+  // Fill visited states
+  fetch('https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json')
+    .then(function(r) { return r.json(); })
+    .then(function(geo) {
+      L.geoJSON(geo, {
+        style: function(f) {
+          var abbr = f.properties.postal || f.properties.STUSPS || '';
+          var visited = states[abbr];
+          return {
+            fillColor: visited ? '#c4a35a' : 'transparent',
+            fillOpacity: visited ? 0.4 : 0,
+            color: visited ? '#c4a35a' : '#333',
+            weight: visited ? 2 : 0.5
+          };
+        }
+      }).addTo(map);
+    });
 }
 </script>
 </body>
