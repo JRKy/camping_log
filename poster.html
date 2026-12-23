@@ -13,7 +13,7 @@ body { font-family: -apple-system, sans-serif; background: #ccc; }
 .header { display: flex; justify-content: space-between; margin-bottom: 12px; }
 .header input { font-size: 24px; font-weight: 700; color: #fff; background: transparent; border: none; text-transform: uppercase; width: 70%; }
 .header .meta { font-size: 12px; color: #c4a35a; }
-.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
 .stat { background: rgba(255,255,255,0.1); border-radius: 6px; padding: 10px; text-align: center; border: 1px solid rgba(196,163,90,0.3); }
 .stat .num { font-size: 22px; font-weight: 700; color: #c4a35a; }
 .stat .label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
@@ -100,7 +100,7 @@ if (trips.length) {
     '<div class="stat"><div class="num">' + trips.length + '</div><div class="label">Trips</div></div>' +
     '<div class="stat"><div class="num">' + totalNights + '</div><div class="label">Nights</div></div>' +
     '<div class="stat"><div class="num">' + totalMiles.toLocaleString() + '</div><div class="label">Miles</div></div>' +
-    '<div class="stat"><div class="num">' + Object.keys(states).length + '</div><div class="label">States</div></div>' +
+    '<div class="stat" style="grid-column:span 2"><div class="num" style="font-size:14px">' + Object.keys(states).map(function(s){return {CO:'Colorado',WY:'Wyoming',MT:'Montana',KS:'Kansas',IN:'Indiana',PA:'Pennsylvania',NY:'New York',OH:'Ohio',IL:'Illinois',NM:'New Mexico'}[s]||s}).join(', ') + '</div><div class="label">States Visited</div></div>' +
     '<div class="stat"><div class="num">' + avgNights + '</div><div class="label">Avg Nights</div></div>' +
     '<div class="stat"><div class="num">' + avgMiles + '</div><div class="label">Avg Miles</div></div>';
 
