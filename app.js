@@ -466,7 +466,8 @@ function importCSV(text) {
       date: r.ArriveDate || '',
       nights: parseInt(r.Nights) || 0,
       fromName: i === 0 ? r.FromName : '',
-      fromElev: i === 0 ? (parseFloat(r.FromElev) || null) : null
+      fromElev: i === 0 ? (parseFloat(r.FromElev) || null) : null,
+      state: r.State || ''
     })).filter(s => s.lat);
     const route = [];
     if (rows[0] && rows[0].FromLat) route.push([parseFloat(rows[0].FromLat), parseFloat(rows[0].FromLng)]);
@@ -484,7 +485,7 @@ function importCSV(text) {
       nights: nights,
       stops: stopCount,
       total_miles: Math.round(totalMiles * 10) / 10,
-      states: (r0.States || '').split(';').filter(Boolean),
+      states: [...new Set(stops.map(s => s.state).filter(Boolean))],
       lat: route.length ? route[route.length-1][0] : null,
       lng: route.length ? route[route.length-1][1] : null,
       routes: route.length > 1 ? [route] : [],
