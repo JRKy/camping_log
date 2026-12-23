@@ -53,8 +53,6 @@ body { font-family: -apple-system, sans-serif; background: #ccc; }
 <script>
 var data = JSON.parse(localStorage.getItem('poster-data') || '{}');
 var trips = data.trips || [];
-document.getElementById('filter').textContent = data.filterLabel || '';
-document.getElementById('generated').textContent = new Date().toLocaleDateString();
 
 if (trips.length) {
   var years = [];
