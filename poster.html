@@ -21,7 +21,7 @@ body { font-family: -apple-system, sans-serif; background: #ccc; }
 .card { background: rgba(255,255,255,0.08); border-radius: 6px; padding: 10px; }
 .card h3 { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #c4a35a; margin-bottom: 6px; }
 .item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
-.icon { width: 24px; height: 24px; background: #c4a35a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.icon { min-width: 50px; height: 22px; background: #c4a35a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #1a3a2a; padding: 0 4px; }
 .year-bar { display: flex; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 4px; }
 .year-bar .yr { width: 36px; }
 .year-bar .bar { flex: 1; height: 14px; background: rgba(255,255,255,0.1); border-radius: 2px; }
@@ -105,11 +105,11 @@ if (trips.length) {
     '<div class="stat"><div class="num">' + avgMiles + '</div><div class="label">Avg Miles</div></div>';
 
   var h = '';
-  if (longest) h += '<div class="item"><div class="icon">></div><div><b>' + longest.name + '</b><br>' + Math.round(longest.total_miles||0).toLocaleString() + ' mi</div></div>';
-  if (mostNights) h += '<div class="item"><div class="icon">*</div><div><b>' + mostNights.name + '</b><br>' + mostNights.nights + ' nights</div></div>';
-  if (maxGain.delta > 0) h += '<div class="item"><div class="icon">+</div><div><b>+' + maxGain.delta.toLocaleString() + ' ft</b><br>' + maxGain.name + '</div></div>';
-  if (maxLoss.delta < 0) h += '<div class="item"><div class="icon">-</div><div><b>' + maxLoss.delta.toLocaleString() + ' ft</b><br>' + maxLoss.name + '</div></div>';
-  if (mostVisited) h += '<div class="item"><div class="icon">#</div><div><b>' + mostVisited + '</b><br>' + maxCount + ' stays</div></div>';
+  if (longest) h += '<div class="item"><div class="icon">LONG</div><div><b>' + longest.name + '</b><br>' + Math.round(longest.total_miles||0).toLocaleString() + ' mi</div></div>';
+  if (mostNights) h += '<div class="item"><div class="icon">NIGHTS</div><div><b>' + mostNights.name + '</b><br>' + mostNights.nights + ' nights</div></div>';
+  if (maxGain.delta > 0) h += '<div class="item"><div class="icon">UP</div><div><b>+' + maxGain.delta.toLocaleString() + ' ft</b><br>' + maxGain.name + '</div></div>';
+  if (maxLoss.delta < 0) h += '<div class="item"><div class="icon">DOWN</div><div><b>' + maxLoss.delta.toLocaleString() + ' ft</b><br>' + maxLoss.name + '</div></div>';
+  if (mostVisited) h += '<div class="item"><div class="icon">TOP</div><div><b>' + mostVisited + '</b><br>' + maxCount + ' stays</div></div>';
   document.getElementById('highlights').innerHTML = h;
 
   var byYear = {};
