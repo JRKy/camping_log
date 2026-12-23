@@ -210,13 +210,16 @@ function popupHtml(t) {
   }
   if (t.states && t.states.length) html += `<div class="popup-row">States: ${t.states.join(', ')}</div>`;
   const startElev = t.stop_details && t.stop_details[0] && t.stop_details[0].fromElev;
-  const overnight = (t.stop_details || []).filter(s => (s.nights || 0) > 0);
-  if (startElev != null && overnight.length) {
-    // Net = change from home to the main overnight destination
-    const destElev = Math.round(overnight[0].elev_ft || 0);
-    const net = destElev - Math.round(startElev);
-    const sign = net > 0 ? '+' : '';
-    html += `<div class="popup-row">Elevation: ${sign}${net.toLocaleString()} ft</div>`;
+  const elevs = (t.stop_details || []).map(s => s.elev_ft).filter(e => e != null && !isNaN(e));
+  if (startElev != null && elevs.length) {
+    const all = [Math.round(startElev), ...elevs.map(e => Math.round(e))];
+    let ascent = 0, descent = 0;
+    for (let i = 1; i < all.length; i++) {
+      const d = all[i] - all[i-1];
+      if (d > 0) ascent += d;
+      else descent += Math.abs(d);
+    }
+    html += `<div class="popup-row">Elevation: +${ascent.toLocaleString()} ft ascent · −${descent.toLocaleString()} ft descent</div>`;
   }
   html += `</div>`;
   return html;
