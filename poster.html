@@ -119,7 +119,7 @@ if (trips.length) {
 
   // Leaflet map
   var map = L.map('map', { zoomControl: false, attributionControl: false }).setView([39, -98], 4);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18 }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '' }).addTo(map);
   var parks = {};
   trips.forEach(function(t) {
     (t.stop_details || []).forEach(function(s) {
