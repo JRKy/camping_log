@@ -1,4 +1,6 @@
 const map = L.map('map', { zoomControl: true }).setView([39.0, -105.0], 6);
+const markerCluster = L.markerClusterGroup({ maxClusterRadius: 40, spiderfyOnMaxZoom: true });
+map.addLayer(markerCluster);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '© OpenStreetMap'
 }).addTo(map);
@@ -200,8 +202,9 @@ function drawRoutes() {
     (t.stop_details || []).forEach((s, i) => {
       if (!s.lat || !s.lng) return;
       const sm = L.circleMarker([s.lat, s.lng], {
-        radius: 4, color: '#fff', fillColor: color, fillOpacity: 0.85, weight: 1.5
-      }).addTo(map);
+        radius: 6, color: '#fff', fillColor: color, fillOpacity: 0.9, weight: 2
+      });
+      markerCluster.addLayer(sm);
       const prevE = i === 0 ? t.stop_details[0].fromElev : t.stop_details[i-1].elev_ft;
       let elevLine = s.elev_ft ? Math.round(s.elev_ft).toLocaleString() + ' ft' : '';
       if (s.elev_ft != null && prevE != null) {
@@ -607,8 +610,9 @@ function drawRoutes() {
     (t.stop_details || []).forEach((s, i) => {
       if (!s.lat || !s.lng) return;
       const sm = L.circleMarker([s.lat, s.lng], {
-        radius: 4, color: '#fff', fillColor: color, fillOpacity: 0.85, weight: 1.5
-      }).addTo(map);
+        radius: 6, color: '#fff', fillColor: color, fillOpacity: 0.9, weight: 2
+      });
+      markerCluster.addLayer(sm);
       const prevE = i === 0 ? t.stop_details[0].fromElev : t.stop_details[i-1].elev_ft;
       let elevLine = s.elev_ft ? Math.round(s.elev_ft).toLocaleString() + ' ft' : '';
       if (s.elev_ft != null && prevE != null) {
