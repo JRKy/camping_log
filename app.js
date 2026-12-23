@@ -96,7 +96,7 @@ function buildFilters() {
     const sel = document.createElement('select');
     sel.id = 'state-filter';
     sel.innerHTML = '<option value="all">All</option>' + states.map(s => `<option value="${s}">${s}</option>`).join('');
-    sel.onchange = () => { currentState = sel.value; drawRoutes(); renderList(); };
+    sel.onchange = () => { currentState = sel.value; drawRoutes(); renderList(); fitFiltered(); };
     stateRow.appendChild(sel);
     filters.appendChild(stateRow);
   }
@@ -114,7 +114,7 @@ function buildFilters() {
     <option value="long">Long (11+ nights)</option>
     <option value="short">Short drive (<200 mi)</option>
     <option value="road">Road trip (500+ mi)</option>`;
-  lengthSel.onchange = () => { lengthFilter = lengthSel.value; drawRoutes(); renderList(); };
+  lengthSel.onchange = () => { lengthFilter = lengthSel.value; drawRoutes(); renderList(); fitFiltered(); };
   lengthRow.appendChild(lengthSel);
   filters.appendChild(lengthRow);
 
@@ -125,7 +125,7 @@ function buildFilters() {
   const chk = document.createElement('input');
   chk.type = 'checkbox';
   chk.id = 'multi-only';
-  chk.onchange = () => { multiOnly = chk.checked; drawRoutes(); renderList(); };
+  chk.onchange = () => { multiOnly = chk.checked; drawRoutes(); renderList(); fitFiltered(); };
   const lab = document.createElement('label');
   lab.htmlFor = 'multi-only';
   lab.textContent = ' Multi-stop only';
@@ -404,6 +404,13 @@ function fitAll() {
   trips.forEach(t => (t.routes || []).forEach(r => all.push(...r)));
   homes.forEach(h => all.push([h.lat, h.lng]));
   if (all.length) map.fitBounds(L.latLngBounds(all), { padding: [30, 30] });
+}
+
+function fitFiltered() {
+  const filtered = selectedTrip ? [selectedTrip] : filteredTrips();
+  const all = [];
+  filtered.forEach(t => (t.routes || []).forEach(r => all.push(...r)));
+  if (all.length) map.fitBounds(L.latLngBounds(all), { padding: [40, 40], maxZoom: 10 });
 }
 
 
