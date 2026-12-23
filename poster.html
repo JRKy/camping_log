@@ -5,172 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trip Poster</title>
 <style>
-  @page { size: letter landscape; margin: 0.4in; }
+  @page { size: letter landscape; margin: 0.3in; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: "Georgia", "Times New Roman", serif;
-    background: #e8e4d9;
-    color: #2c2416;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #ddd; }
   .poster {
-    width: 10.5in;
-    height: 8in;
-    margin: 20px auto;
-    background: #f7f4ed;
-    padding: 0.35in;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.15);
-    border: 6px solid #3d5c3a;
+    width: 10.2in;
+    height: 7.7in;
+    margin: 10px auto;
+    background: linear-gradient(135deg, #1a3a2a 0%, #2d5a3d 100%);
+    color: #fff;
+    padding: 0.3in;
     position: relative;
     overflow: hidden;
   }
-  .poster::before {
+  .poster::after {
     content: "";
     position: absolute;
-    inset: 6px;
-    border: 2px solid #c4a35a;
-    pointer-events: none;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: rgba(196,163,90,0.15);
+    border-radius: 50%;
   }
-  .header {
-    text-align: center;
-    border-bottom: 2px solid #3d5c3a;
-    padding-bottom: 14px;
-    margin-bottom: 12px;
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .header h1, .header input {
+    font-size: 26px; font-weight: 700; color: #fff; background: transparent; border: none;
+    letter-spacing: 1px; text-transform: uppercase; width: 100%;
   }
-  .header h1 {
-    font-size: 26px;
-    font-weight: 700;
-    color: #3d5c3a;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .header .subtitle { font-size: 14px; color: #6b5d4d; margin-top: 4px; font-style: italic; }
-  .header input {
-    font-family: inherit;
-    font-size: 26px;
-    font-weight: 700;
-    color: #3d5c3a;
-    text-align: center;
-    border: none;
-    background: transparent;
-    width: 100%;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  .header input:focus { outline: none; background: rgba(255,255,255,0.5); }
-  .stats-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-  .stat {
-    text-align: center;
-    padding: 12px 8px;
-    background: #3d5c3a;
-    color: #f7f4ed;
-    border-radius: 4px;
-  }
-  .stat .num { font-size: 28px; font-weight: 700; font-family: -apple-system, sans-serif; }
-  .stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; margin-top: 2px; }
-  .section { margin-bottom: 10px; }
-  .section h2 {
-    font-size: 13px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #3d5c3a;
-    margin-bottom: 10px;
-    border-bottom: 1px solid #c4a35a;
-    padding-bottom: 4px;
-  }
-  .highlights { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .highlight {
+  .header input:focus { outline: none; }
+  .header .meta { font-size: 12px; color: #c4a35a; text-align: right; }
+  .big-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .big-stat {
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
     padding: 12px;
-    background: #fff;
-    border-left: 4px solid #c4a35a;
-    font-size: 13px;
+    text-align: center;
+    border: 1px solid rgba(196,163,90,0.3);
   }
-  .highlight strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #3d5c3a; margin-bottom: 4px; }
-  .years { display: flex; gap: 10px; flex-wrap: wrap; }
-  .year-chip {
-    padding: 8px 14px;
-    background: #fff;
-    border: 1px solid #3d5c3a;
-    border-radius: 20px;
-    font-size: 13px;
+  .big-stat .num { font-size: 32px; font-weight: 700; color: #c4a35a; }
+  .big-stat .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+  .content { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  .card {
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 12px;
   }
-  .year-chip span { font-weight: 700; color: #3d5c3a; }
-  .footer {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #c4a35a;
-    font-size: 11px;
-    color: #8a7d6b;
-    display: flex;
-    justify-content: space-between;
-    font-family: -apple-system, sans-serif;
-  }
-  .print-btn {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    padding: 12px 24px;
-    background: #3d5c3a;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 14px;
-    font-family: -apple-system, sans-serif;
-  }
-  .print-btn:hover { background: #2d4a2a; }
-  @media print {
-    body { background: #fff; }
-    .poster { margin: 0; box-shadow: none; }
-    .print-btn { display: none; }
-    .header input { border: none; }
-  }
+  .card h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #c4a35a; margin-bottom: 8px; }
+  .highlight-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+  .highlight-item .icon { width: 28px; height: 28px; background: #c4a35a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .year-bars { display: flex; flex-direction: column; gap: 6px; }
+  .year-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .year-bar .yr { width: 40px; font-weight: 600; }
+  .year-bar .bar { flex: 1; height: 16px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  .year-bar .fill { height: 100%; background: #c4a35a; border-radius: 3px; }
+  .year-bar .val { width: 80px; text-align: right; opacity: 0.8; }
+  .footer { position: absolute; bottom: 0.25in; left: 0.3in; right: 0.3in; font-size: 10px; color: rgba(255,255,255,0.5); display: flex; justify-content: space-between; }
+  .print-btn { position: fixed; top: 10px; right: 10px; padding: 8px 16px; background: #c4a35a; color: #1a3a2a; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+  @media print { body { background: #fff; } .poster { margin: 0; } .print-btn { display: none; } }
 </style>
 </head>
 <body>
-<button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+<button class="print-btn" onclick="window.print()">Print</button>
 <div class="poster">
   <div class="header">
-    <input type="text" id="title" value="Camping Trips" placeholder="Collection Title">
-    <div class="subtitle" id="subtitle"></div>
-    <div class="subtitle" id="filter-label"></div>
+    <div style="flex:1"><input type="text" id="title" value="Camping Trips"></div>
+    <div class="meta" id="meta"></div>
   </div>
-  <div class="stats-row" id="stats"></div>
-  <div class="section">
-    <h2>Highlights</h2>
-    <div class="highlights" id="highlights"></div>
+  <div class="big-stats" id="stats"></div>
+  <div class="content">
+    <div class="card">
+      <h3>Highlights</h3>
+      <div id="highlights"></div>
+    </div>
+    <div class="card">
+      <h3>By Year</h3>
+      <div class="year-bars" id="years"></div>
+    </div>
   </div>
-  <div class="section">
-    <h2>By Year</h2>
-    <div class="years" id="years"></div>
-  </div>
-  <div class="footer">
-    <span id="generated"></span>
-    <span id="collection-name"></span>
-  </div>
+  <div class="footer"><span id="generated"></span><span id="filter"></span></div>
 </div>
 <script>
 const data = JSON.parse(localStorage.getItem('poster-data') || '{}');
 const trips = data.trips || [];
-const filterLabel = data.filterLabel || 'All Trips';
+document.getElementById('filter').textContent = data.filterLabel || '';
+document.getElementById('generated').textContent = new Date().toLocaleDateString();
 
-document.getElementById('filter-label').textContent = filterLabel;
-document.getElementById('generated').textContent = 'Generated ' + new Date().toLocaleDateString();
-
-const titleInput = document.getElementById('title');
-titleInput.addEventListener('input', () => {
-  document.getElementById('collection-name').textContent = titleInput.value;
-});
-document.getElementById('collection-name').textContent = titleInput.value;
-
-if (!trips.length) {
-  titleInput.value = 'No trips selected';
-} else {
+if (trips.length) {
   const years = [...new Set(trips.map(t => t.year))].sort();
   const totalNights = trips.reduce((s, t) => s + (t.nights || 0), 0);
   const totalMiles = Math.round(trips.reduce((s, t) => s + (t.total_miles || 0), 0));
@@ -178,12 +97,11 @@ if (!trips.length) {
   const longest = trips.reduce((a, t) => (t.total_miles || 0) > (a.total_miles || 0) ? t : a, trips[0]);
   const mostNights = trips.reduce((a, t) => (t.nights || 0) > (a.nights || 0) ? t : a, trips[0]);
 
-  let maxGain = { delta: 0, name: '' };
-  let maxLoss = { delta: 0, name: '' };
+  let maxGain = { delta: 0, name: '' }, maxLoss = { delta: 0, name: '' };
   trips.forEach(t => {
-    const start = t.stop_details && t.stop_details[0] && t.stop_details[0].fromElev;
+    const start = t.stop_details?.[0]?.fromElev;
     if (start == null) return;
-    (t.stop_details || []).filter(s => s.elev_ft != null && !s.name.includes('Home')).forEach(s => {
+    (t.stop_details || []).filter(s => s.elev_ft != null && !s.name?.includes('Home')).forEach(s => {
       const d = Math.round(s.elev_ft) - Math.round(start);
       if (d > maxGain.delta) maxGain = { delta: d, name: s.name };
       if (d < maxLoss.delta) maxLoss = { delta: d, name: s.name };
@@ -191,41 +109,36 @@ if (!trips.length) {
   });
 
   const counts = {};
-  trips.forEach(t => {
-    (t.stop_details || []).forEach(s => {
-      if (s.name && !s.name.includes('Home') && (s.nights || 0) > 0)
-        counts[s.name] = (counts[s.name] || 0) + 1;
-    });
-  });
+  trips.forEach(t => (t.stop_details || []).forEach(s => {
+    if (s.name && !s.name.includes('Home') && (s.nights || 0) > 0) counts[s.name] = (counts[s.name] || 0) + 1;
+  }));
   const mostVisited = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
 
-  document.getElementById('subtitle').textContent = years.length === 1 ? years[0] : years[0] + ' – ' + years[years.length - 1];
+  document.getElementById('meta').innerHTML = years.length === 1 ? years[0] : `${years[0]} – ${years[years.length-1]}`;
 
   document.getElementById('stats').innerHTML = `
-    <div class="stat"><div class="num">${trips.length}</div><div class="label">Trips</div></div>
-    <div class="stat"><div class="num">${totalNights}</div><div class="label">Nights</div></div>
-    <div class="stat"><div class="num">${totalMiles.toLocaleString()}</div><div class="label">Miles</div></div>
-    <div class="stat"><div class="num">${states.size}</div><div class="label">States</div></div>
+    <div class="big-stat"><div class="num">${trips.length}</div><div class="label">Trips</div></div>
+    <div class="big-stat"><div class="num">${totalNights}</div><div class="label">Nights</div></div>
+    <div class="big-stat"><div class="num">${(totalMiles/1000).toFixed(1)}k</div><div class="label">Miles</div></div>
+    <div class="big-stat"><div class="num">${states.size}</div><div class="label">States</div></div>
   `;
 
   let h = '';
-  if (longest && longest.name) h += `<div class="highlight"><strong>Longest Trip</strong>${longest.name}<br>${Math.round(longest.total_miles || 0).toLocaleString()} miles</div>`;
-  if (mostNights && mostNights.name) h += `<div class="highlight"><strong>Most Nights</strong>${mostNights.name}<br>${mostNights.nights || 0} nights</div>`;
-  if (maxGain.delta > 0) h += `<div class="highlight"><strong>Biggest Climb</strong>+${maxGain.delta.toLocaleString()} ft<br>${maxGain.name}</div>`;
-  if (maxLoss.delta < 0) h += `<div class="highlight"><strong>Biggest Drop</strong>${maxLoss.delta.toLocaleString()} ft<br>${maxLoss.name}</div>`;
-  if (mostVisited) h += `<div class="highlight"><strong>Most Visited</strong>${mostVisited[0]}<br>${mostVisited[1]} stays</div>`;
-  if (!h) h = '<div class="highlight">No highlight data available</div>';
-  document.getElementById('highlights').innerHTML = h;
+  if (longest?.name) h += `<div class="highlight-item"><div class="icon">📍</div><div><b>${longest.name}</b><br>${Math.round(longest.total_miles||0).toLocaleString()} mi</div></div>`;
+  if (mostNights?.name) h += `<div class="highlight-item"><div class="icon">🌙</div><div><b>${mostNights.name}</b><br>${mostNights.nights} nights</div></div>`;
+  if (maxGain.delta > 0) h += `<div class="highlight-item"><div class="icon">⬆</div><div><b>+${maxGain.delta.toLocaleString()} ft</b><br>${maxGain.name}</div></div>`;
+  if (maxLoss.delta < 0) h += `<div class="highlight-item"><div class="icon">⬇</div><div><b>${maxLoss.delta.toLocaleString()} ft</b><br>${maxLoss.name}</div></div>`;
+  if (mostVisited) h += `<div class="highlight-item"><div class="icon">★</div><div><b>${mostVisited[0]}</b><br>${mostVisited[1]} stays</div></div>`;
+  document.getElementById('highlights').innerHTML = h || '<div>No data</div>';
 
   const byYear = {};
   trips.forEach(t => {
-    if (!byYear[t.year]) byYear[t.year] = { trips: 0, nights: 0, miles: 0 };
-    byYear[t.year].trips++;
-    byYear[t.year].nights += t.nights || 0;
+    if (!byYear[t.year]) byYear[t.year] = { miles: 0 };
     byYear[t.year].miles += t.total_miles || 0;
   });
+  const maxMiles = Math.max(...Object.values(byYear).map(d => d.miles));
   document.getElementById('years').innerHTML = Object.entries(byYear).sort().map(([y, d]) =>
-    `<div class="year-chip"><span>${y}</span> · ${d.trips} trips · ${d.nights} nights · ${Math.round(d.miles).toLocaleString()} mi</div>`
+    `<div class="year-bar"><span class="yr">${y}</span><div class="bar"><div class="fill" style="width:${(d.miles/maxMiles*100)}%"></div></div><span class="val">${Math.round(d.miles).toLocaleString()} mi</span></div>`
   ).join('');
 }
 </script>
