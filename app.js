@@ -308,6 +308,10 @@ function focusTrip(t, openPopup = true) {
 function itineraryHtml(t) {
   if (!t.stop_details || !t.stop_details.length) return '';
   let html = '<hr style="margin:6px 0"><b>Itinerary</b><ol style="margin:4px 0 0 16px;padding:0;font-size:13px">';
+  // Start with the departure point of the first leg
+  const first = t.stop_details[0];
+  const startName = first.fromName || 'Home';
+  html += `<li>${startName}</li>`;
   t.stop_details.forEach(s => {
     html += `<li>${s.name}${s.city ? ' (' + s.city + ')' : ''}</li>`;
   });
@@ -329,6 +333,7 @@ function showItinerary(t) {
   }
   panel.style.display = 'block';
   let html = `<div class="itin-header">${t.name} itinerary</div><ol>`;
+  html += `<li><b>${t.stop_details[0].fromName || "Home"}</b></li>`;
   t.stop_details.forEach(s => {
     const nights = s.nights ? ` · ${s.nights} night${s.nights !== 1 ? 's' : ''}` : '';
     const elev = s.elev_ft ? ` · ${Math.round(s.elev_ft).toLocaleString()} ft` : '';
@@ -429,14 +434,15 @@ function importCSV(text) {
   Object.values(groups).forEach(rows => {
     rows.sort((a,b) => (parseInt(a.Leg)||0) - (parseInt(b.Leg)||0));
     const r0 = rows[0];
-    const stops = rows.map(r => ({
+    const stops = rows.map((r, i) => ({
       name: r.ToName,
       lat: parseFloat(r.ToLat) || null,
       lng: parseFloat(r.ToLng) || null,
       elev_ft: parseFloat(r.ToElev) || null,
       miles_from_prev: parseFloat(r.Miles) || 0,
       date: r.ArriveDate || '',
-      nights: parseInt(r.Nights) || 0
+      nights: parseInt(r.Nights) || 0,
+      fromName: i === 0 ? r.FromName : ''
     })).filter(s => s.lat);
     const route = [];
     if (rows[0] && rows[0].FromLat) route.push([parseFloat(rows[0].FromLat), parseFloat(rows[0].FromLng)]);
