@@ -135,7 +135,7 @@ function buildFilters() {
   actionRow.className = 'filter-row';
   actionRow.style.marginTop = '8px';
   const expBtn = document.createElement('button');
-  expBtn.textContent = 'Export CSV';
+  expBtn.textContent = 'Export Filtered';
   expBtn.className = 'year-btn';
   expBtn.onclick = exportFilteredCSV;
   const posterBtn = document.createElement('button');
@@ -414,11 +414,17 @@ function openPoster() {
 function exportFilteredCSV() {
   const filtered = filteredTrips();
   if (!filtered.length) { alert('No trips match filters'); return; }
-  const rows = [['TripID','TripName','Year','Leg','DepartDate','ArriveDate','FromName','FromLat','FromLng','FromElev','ToName','ToLat','ToLng','ToElev','Miles','Nights','Notes','State']];
+  const rows = [['TripID','TripName','Year','Leg','DepartDate','ArriveDate','FromName','FromLat','FromLng','FromElev','ToName','ToLat','ToLng','ToElev','Miles','Nights','State']];
   filtered.forEach(t => {
-    (t.stop_details || []).forEach((s, i) => {
-      const prev = i === 0 ? { name: 'Home', lat: '', lng: '', elev_ft: '' } : t.stop_details[i-1];
-      rows.push([t.id, t.name, t.year, i+1, t.start, s.date||t.end, prev.name||'', prev.lat||'', prev.lng||'', prev.elev_ft||'', s.name||'', s.lat||'', s.lng||'', s.elev_ft||'', s.miles_from_prev||'', s.nights||'', '', s.state||'']);
+    const stops = t.stop_details || [];
+    stops.forEach((s, i) => {
+      const isReturn = i === stops.length - 1 && s.name && s.name.includes('Home');
+      const nights = isReturn ? 0 : (s.nights || 0);
+      const fromName = i === 0 ? (s.fromName || 'Home') : stops[i-1].name;
+      const fromLat = i === 0 ? (s.fromLat || '') : stops[i-1].lat;
+      const fromLng = i === 0 ? (s.fromLng || '') : stops[i-1].lng;
+      const fromElev = i === 0 ? (s.fromElev || '') : stops[i-1].elev_ft;
+      rows.push([t.id, t.name, t.year, i+1, t.start, s.date||t.end, fromName, fromLat, fromLng, fromElev, s.name||'', s.lat||'', s.lng||'', s.elev_ft||'', s.miles_from_prev||'', nights, s.state||'']);
     });
   });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
