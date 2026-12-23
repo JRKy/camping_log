@@ -157,7 +157,8 @@ if (trips.length) {
     .then(function(geo) {
       L.geoJSON(geo, {
         style: function(f) {
-          var abbr = f.properties.postal || f.properties.STUSPS || '';
+          var nameToAbbr = { 'Colorado':'CO','Wyoming':'WY','Montana':'MT','Kansas':'KS','Indiana':'IN','Pennsylvania':'PA','New York':'NY','Ohio':'OH','Illinois':'IL','New Mexico':'NM' };
+          var abbr = nameToAbbr[f.properties.name] || '';
           var visited = states[abbr];
           return {
             fillColor: visited ? '#c4a35a' : 'transparent',

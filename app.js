@@ -431,7 +431,7 @@ function exportFilteredCSV() {
 
 function exportCSV() {
   if (!trips.length) { alert('Load trips first'); return; }
-  const rows = [['TripID','TripName','Year','Leg','DepartDate','ArriveDate','FromName','FromLat','FromLng','FromElev','ToName','ToLat','ToLng','ToElev','Miles','Nights','Notes']];
+  const rows = [['TripID','TripName','Year','Leg','DepartDate','ArriveDate','FromName','FromLat','FromLng','FromElev','ToName','ToLat','ToLng','ToElev','Miles','Nights','State']];
   trips.forEach(t => {
     const stops = t.stop_details || [];
     stops.forEach((s, i) => {
