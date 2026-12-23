@@ -308,9 +308,21 @@ function itineraryHtml(t) {
   const first = t.stop_details[0];
   const startName = first.fromName || 'Home';
   html += `<li>${startName}</li>`;
+  let prevElev = null;
   t.stop_details.forEach(s => {
-    const elev = s.elev_ft ? ` <span style="color:#666">(${Math.round(s.elev_ft).toLocaleString()} ft)</span>` : '';
-    html += `<li>${s.name}${elev}</li>`;
+    let elevText = '';
+    if (s.elev_ft != null) {
+      const e = Math.round(s.elev_ft);
+      elevText = ` <span style="color:#666">(${e.toLocaleString()} ft`;
+      if (prevElev != null) {
+        const delta = e - prevElev;
+        const sign = delta > 0 ? '+' : '';
+        elevText += `, ${sign}${delta.toLocaleString()} ft`;
+      }
+      elevText += ')</span>';
+      prevElev = e;
+    }
+    html += `<li>${s.name}${elevText}</li>`;
   });
   html += '</ol>';
   return html;
@@ -331,9 +343,20 @@ function showItinerary(t) {
   panel.style.display = 'block';
   let html = `<div class="itin-header">${t.name} itinerary</div><ol>`;
   html += `<li><b>${t.stop_details[0].fromName || "Home"}</b></li>`;
+  let prevElev = null;
   t.stop_details.forEach(s => {
     const nights = s.nights ? ` · ${s.nights} night${s.nights !== 1 ? 's' : ''}` : '';
-    const elev = s.elev_ft ? ` · ${Math.round(s.elev_ft).toLocaleString()} ft` : '';
+    let elev = '';
+    if (s.elev_ft != null) {
+      const e = Math.round(s.elev_ft);
+      elev = ` · ${e.toLocaleString()} ft`;
+      if (prevElev != null) {
+        const delta = e - prevElev;
+        const sign = delta > 0 ? '+' : '';
+        elev += ` (${sign}${delta.toLocaleString()})`;
+      }
+      prevElev = e;
+    }
     html += `<li><b>${s.name}</b>${elev}<br><span class="itin-meta">${s.miles_from_prev || 0} mi${nights}</span></li>`;
   });
   html += '</ol>';
