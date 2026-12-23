@@ -62,52 +62,42 @@ function buildFilters() {
   const filters = document.getElementById('filters');
   filters.innerHTML = '';
 
-  // Year buttons
-  const yearDiv = document.createElement('div');
-  yearDiv.className = 'filter-row';
-  yearDiv.innerHTML = '<span class="filter-label">Year</span>';
+  // Year
+  const yearRow = document.createElement('div');
+  yearRow.className = 'filter-row';
+  yearRow.innerHTML = '<span class="filter-label">Year</span>';
   const allBtn = document.createElement('button');
   allBtn.className = 'year-btn active';
   allBtn.dataset.year = 'all';
   allBtn.textContent = 'All';
   allBtn.onclick = () => setYear('all');
-  yearDiv.appendChild(allBtn);
-
-  const years = [...new Set(trips.map(t => t.year))].sort();
-  years.forEach(y => {
+  yearRow.appendChild(allBtn);
+  [...new Set(trips.map(t => t.year))].sort().forEach(y => {
     const btn = document.createElement('button');
     btn.className = 'year-btn';
     btn.dataset.year = String(y);
     btn.textContent = y;
     btn.style.borderColor = yearColors[y] || '#ccc';
     btn.onclick = () => setYear(String(y));
-    yearDiv.appendChild(btn);
+    yearRow.appendChild(btn);
   });
-  filters.appendChild(yearDiv);
+  filters.appendChild(yearRow);
 
-  // State filter
+  // State
   const states = [...new Set(trips.flatMap(t => t.states || []))].sort();
   if (states.length) {
-    const stateDiv = document.createElement('div');
-    stateDiv.className = 'filter-row';
-    stateDiv.innerHTML = '<span class="filter-label">State</span>';
+    const stateRow = document.createElement('div');
+    stateRow.className = 'filter-row';
+    stateRow.innerHTML = '<span class="filter-label">State</span>';
     const sel = document.createElement('select');
     sel.id = 'state-filter';
-    sel.innerHTML = '<option value="all">All states</option>' + states.map(s => `<option value="${s}">${s}</option>`).join('');
+    sel.innerHTML = '<option value="all">All</option>' + states.map(s => `<option value="${s}">${s}</option>`).join('');
     sel.onchange = () => { currentState = sel.value; drawRoutes(); renderList(); };
-    stateDiv.appendChild(sel);
-    filters.appendChild(stateDiv);
+    stateRow.appendChild(sel);
+    filters.appendChild(stateRow);
   }
 
-  // Multi-stop toggle
-  const multiDiv = document.createElement('div');
-  multiDiv.className = 'filter-row';
-  const chk = document.createElement('input');
-  chk.type = 'checkbox';
-  chk.id = 'multi-only';
-  chk.onchange = () => { multiOnly = chk.checked; drawRoutes(); renderList(); };
-
-  // Length filter
+  // Length
   const lengthRow = document.createElement('div');
   lengthRow.className = 'filter-row';
   lengthRow.innerHTML = '<span class="filter-label">Length</span>';
@@ -115,7 +105,7 @@ function buildFilters() {
   lengthSel.id = 'length-filter';
   lengthSel.innerHTML = `
     <option value="all">All</option>
-    <option value="weekend">Weekend (≤3 nights)</option>
+    <option value="weekend">Weekend (1–3 nights)</option>
     <option value="week">Week (4–10 nights)</option>
     <option value="long">Long (11+ nights)</option>
     <option value="short">Short drive (<200 mi)</option>
@@ -124,26 +114,37 @@ function buildFilters() {
   lengthRow.appendChild(lengthSel);
   filters.appendChild(lengthRow);
 
-  // Export filtered
-  const expBtn = document.createElement('button');
-  expBtn.textContent = 'Export filtered CSV';
-  expBtn.className = 'year-btn';
-  expBtn.style.marginTop = '6px';
-  expBtn.onclick = exportFilteredCSV;
-  filters.appendChild(expBtn);
+  // Multi-stop
+  const multiRow = document.createElement('div');
+  multiRow.className = 'filter-row';
+  multiRow.innerHTML = '<span class="filter-label">Type</span>';
+  const chk = document.createElement('input');
+  chk.type = 'checkbox';
+  chk.id = 'multi-only';
+  chk.onchange = () => { multiOnly = chk.checked; drawRoutes(); renderList(); };
+  const lab = document.createElement('label');
+  lab.htmlFor = 'multi-only';
+  lab.textContent = ' Multi-stop only';
+  lab.style.fontSize = '13px';
+  multiRow.appendChild(chk);
+  multiRow.appendChild(lab);
+  filters.appendChild(multiRow);
 
+  // Actions
+  const actionRow = document.createElement('div');
+  actionRow.className = 'filter-row';
+  actionRow.style.marginTop = '8px';
+  const expBtn = document.createElement('button');
+  expBtn.textContent = 'Export CSV';
+  expBtn.className = 'year-btn';
+  expBtn.onclick = exportFilteredCSV;
   const posterBtn = document.createElement('button');
   posterBtn.textContent = 'Print Poster';
   posterBtn.className = 'year-btn';
-  posterBtn.style.marginTop = '6px';
   posterBtn.onclick = openPoster;
-  filters.appendChild(posterBtn);
-  const lab = document.createElement('label');
-  lab.htmlFor = 'multi-only';
-  lab.textContent = ' Multi-stop road trips only';
-  multiDiv.appendChild(chk);
-  multiDiv.appendChild(lab);
-  filters.appendChild(multiDiv);
+  actionRow.appendChild(expBtn);
+  actionRow.appendChild(posterBtn);
+  filters.appendChild(actionRow);
 }
 
 function setYear(y) {
@@ -157,12 +158,14 @@ function filteredTrips() {
   return trips.filter(t => {
     if (currentYear !== 'all' && String(t.year) !== currentYear) return false;
     if (currentState !== 'all' && !(t.states || []).includes(currentState)) return false;
-    if (multiOnly && (t.stops || 0) < 3) return false;
-    if (lengthFilter === 'weekend' && (t.nights || 0) > 3) return false;
-    if (lengthFilter === 'week' && ((t.nights || 0) < 4 || (t.nights || 0) > 10)) return false;
-    if (lengthFilter === 'long' && (t.nights || 0) < 11) return false;
-    if (lengthFilter === 'short' && (t.total_miles || 0) > 200) return false;
-    if (lengthFilter === 'road' && (t.total_miles || 0) < 500) return false;
+    if (multiOnly && (t.stops || 0) < 2) return false;
+    const nights = t.nights || 0;
+    const miles = t.total_miles || 0;
+    if (lengthFilter === 'weekend' && (nights < 1 || nights > 3)) return false;
+    if (lengthFilter === 'week' && (nights < 4 || nights > 10)) return false;
+    if (lengthFilter === 'long' && nights < 11) return false;
+    if (lengthFilter === 'short' && miles > 200) return false;
+    if (lengthFilter === 'road' && miles < 500) return false;
     return true;
   });
 }
