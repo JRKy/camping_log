@@ -210,10 +210,20 @@ function popupHtml(t) {
   }
   if (t.states && t.states.length) html += `<div class="popup-row">States: ${t.states.join(', ')}</div>`;
   const elevs = (t.stop_details || []).map(s => s.elev_ft).filter(e => e != null && !isNaN(e));
-  if (elevs.length) {
-    const high = Math.round(Math.max(...elevs));
-    const low = Math.round(Math.min(...elevs));
-    html += `<div class="popup-row">Elevation range: ${low.toLocaleString()} – ${high.toLocaleString()} ft</div>`;
+  const startElev = t.stop_details && t.stop_details[0] && t.stop_details[0].fromElev;
+  if (elevs.length && startElev != null) {
+    const all = [Math.round(startElev), ...elevs.map(e => Math.round(e))];
+    let gain = 0, loss = 0;
+    for (let i = 1; i < all.length; i++) {
+      const d = all[i] - all[i-1];
+      if (d > 0) gain += d;
+      else loss += d;
+    }
+    const net = all[all.length-1] - all[0];
+    const netSign = net > 0 ? '+' : '';
+    html += `<div class="popup-row">Elevation: ${netSign}${net.toLocaleString()} ft net`;
+    if (gain || loss) html += ` · +${gain.toLocaleString()} / ${loss.toLocaleString()} ft`;
+    html += `</div>`;
   }
   html += `</div>`;
   return html;
