@@ -1,4 +1,4 @@
-const map = L.map('map', { zoomControl: true }).setView([39.0, -105.0], 6);
+const map = L.map('map', { zoomControl: true, maxZoom: 18 }).setView([39.0, -105.0], 6);
 const markerCluster = L.markerClusterGroup({ maxClusterRadius: 40, spiderfyOnMaxZoom: true });
 map.addLayer(markerCluster);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
