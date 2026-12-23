@@ -158,7 +158,7 @@ function filteredTrips() {
   return trips.filter(t => {
     if (currentYear !== 'all' && String(t.year) !== currentYear) return false;
     if (currentState !== 'all' && !(t.states || []).includes(currentState)) return false;
-    if (multiOnly && (t.stops || 0) < 2) return false;
+    if (multiOnly && (t.stop_details || []).length < 3) return false;
     const nights = t.nights || 0;
     const miles = t.total_miles || 0;
     if (lengthFilter === 'weekend' && (nights < 1 || nights > 3)) return false;
