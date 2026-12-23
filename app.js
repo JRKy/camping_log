@@ -26,6 +26,7 @@ let homeMarkers = [];
 
 
 function clearMapLayers() {
+  markerCluster.clearLayers();
   layers.routes.forEach(l => map.removeLayer(l));
   layers.markers.forEach(l => map.removeLayer(l));
   layers.stopMarkers.forEach(l => map.removeLayer(l));
@@ -173,6 +174,7 @@ function filteredTrips() {
 }
 
 function drawRoutes() {
+  markerCluster.clearLayers();
   layers.routes.forEach(l => map.removeLayer(l));
   layers.markers.forEach(l => map.removeLayer(l));
   layers.stopMarkers.forEach(l => map.removeLayer(l));
@@ -584,6 +586,7 @@ init();
 let selectedTrip = null;
 
 function drawRoutes() {
+  markerCluster.clearLayers();
   layers.routes.forEach(l => map.removeLayer(l));
   layers.markers.forEach(l => map.removeLayer(l));
   layers.stopMarkers.forEach(l => map.removeLayer(l));
