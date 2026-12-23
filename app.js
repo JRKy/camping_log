@@ -227,6 +227,7 @@ function updateStats() {
   const longest = filtered.reduce((a, t) => (t.total_miles || 0) > (a.total_miles || 0) ? t : a, filtered[0] || {});
   const mostNights = filtered.reduce((a, t) => (t.nights || 0) > (a.nights || 0) ? t : a, filtered[0] || {});
   const states = new Set(filtered.flatMap(t => t.states || []));
+  // fallback: if no states stored, estimate from stop names isn't reliable, so just hide 0
 
   let el = document.getElementById('stats-panel');
   if (!el) {
@@ -251,7 +252,7 @@ function updateStats() {
     <div>Longest: ${longest.name || '—'} (${(longest.total_miles||0).toLocaleString()} mi)</div>
     <div>Most nights: ${mostNights.name || '—'} (${mostNights.nights || 0})</div>
     <div>Most visited: ${topStop ? topStop[0] + ' (' + topStop[1] + ')' : '—'}</div>
-    <div>States: ${states.size}</div>
+    <div>${states.size ? 'States: ' + states.size : ''}</div>
   `;
 }
 
@@ -307,9 +308,9 @@ function itineraryHtml(t) {
   let html = '<hr style="margin:6px 0"><b>Itinerary</b><ol style="margin:4px 0 0 16px;padding:0;font-size:13px">';
   const first = t.stop_details[0];
   const startName = first.fromName || 'Home';
-  const startElev = (first.fromElev != null) ? ` <span style="color:#666">(${Math.round(first.fromElev).toLocaleString()} ft)</span>` : '';
-  html += `<li>${startName}${startElev}</li>`;
-  let prevElev = null;
+  const startElev = first.fromElev != null ? Math.round(first.fromElev) : null;
+  html += `<li>${startName}${startElev != null ? ` <span style="color:#666">(${startElev.toLocaleString()} ft)</span>` : ''}</li>`;
+  let prevElev = startElev;
   t.stop_details.forEach(s => {
     let elevText = '';
     if (s.elev_ft != null) {
@@ -343,9 +344,9 @@ function showItinerary(t) {
   }
   panel.style.display = 'block';
   let html = `<div class="itin-header">${t.name} itinerary</div><ol>`;
-  const startElev = t.stop_details[0].fromElev;
-  html += `<li><b>${t.stop_details[0].fromName || "Home"}</b>${startElev != null ? ` (${Math.round(startElev).toLocaleString()} ft)` : ''}</li>`;
-  let prevElev = null;
+  const startElev = t.stop_details[0].fromElev != null ? Math.round(t.stop_details[0].fromElev) : null;
+  html += `<li><b>${t.stop_details[0].fromName || "Home"}</b>${startElev != null ? ` (${startElev.toLocaleString()} ft)` : ''}</li>`;
+  let prevElev = startElev;
   t.stop_details.forEach(s => {
     const nights = s.nights ? ` · ${s.nights} night${s.nights !== 1 ? 's' : ''}` : '';
     let elev = '';
@@ -483,7 +484,7 @@ function importCSV(text) {
       nights: nights,
       stops: stopCount,
       total_miles: Math.round(totalMiles * 10) / 10,
-      states: [],
+      states: (r0.States || '').split(';').filter(Boolean),
       lat: route.length ? route[route.length-1][0] : null,
       lng: route.length ? route[route.length-1][1] : null,
       routes: route.length > 1 ? [route] : [],
