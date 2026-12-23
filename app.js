@@ -131,6 +131,13 @@ function buildFilters() {
   expBtn.style.marginTop = '6px';
   expBtn.onclick = exportFilteredCSV;
   container.appendChild(expBtn);
+
+  const posterBtn = document.createElement('button');
+  posterBtn.textContent = 'Print Poster';
+  posterBtn.className = 'year-btn';
+  posterBtn.style.marginTop = '6px';
+  posterBtn.onclick = openPoster;
+  container.appendChild(posterBtn);
   const lab = document.createElement('label');
   lab.htmlFor = 'multi-only';
   lab.textContent = ' Multi-stop road trips only';
@@ -383,6 +390,17 @@ function fitAll() {
   if (all.length) map.fitBounds(L.latLngBounds(all), { padding: [30, 30] });
 }
 
+
+
+function openPoster() {
+  const filtered = filteredTrips();
+  if (!filtered.length) { alert('No trips to print'); return; }
+  let label = 'All Trips';
+  if (currentYear !== 'all') label = currentYear;
+  if (lengthFilter !== 'all') label += ' · ' + lengthFilter;
+  localStorage.setItem('poster-data', JSON.stringify({ trips: filtered, filterLabel: label }));
+  window.open('poster.html', '_blank');
+}
 
 function exportFilteredCSV() {
   const filtered = filteredTrips();
