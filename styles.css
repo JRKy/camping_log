@@ -257,3 +257,11 @@ html, body {
 .leaflet-popup-tip {
   box-shadow: none !important;
 }
+
+#length-filter {
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #fff;
+}

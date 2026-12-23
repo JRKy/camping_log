@@ -17,6 +17,7 @@ let layers = { routes: [], markers: [], stopMarkers: [] };
 let currentYear = 'all';
 let currentState = 'all';
 let multiOnly = false;
+let lengthFilter = 'all';
 let activePopup = null;
 let homeMarkers = [];
 
@@ -40,8 +41,10 @@ function applyData(data) {
   yearColors = Object.assign({}, yearColors, data.years || {});
 
   homes.forEach(h => {
+    const isPeyton = (h.name || '').includes('Peyton');
+    const icon = isPeyton ? '🏡' : '🏠';
     const m = L.marker([h.lat, h.lng], {
-      icon: L.divIcon({ className: '', html: '<div style="font-size:20px">🏠</div>', iconSize: [24, 24], iconAnchor: [12, 12] })
+      icon: L.divIcon({ className: '', html: `<div style="font-size:20px">${icon}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] })
     }).addTo(map).bindPopup(`<b>${h.name}</b>`);
     homeMarkers.push(m);
   });
@@ -103,6 +106,31 @@ function buildFilters() {
   chk.type = 'checkbox';
   chk.id = 'multi-only';
   chk.onchange = () => { multiOnly = chk.checked; drawRoutes(); renderList(); };
+
+  // Length filter
+  const lengthRow = document.createElement('div');
+  lengthRow.className = 'filter-row';
+  lengthRow.innerHTML = '<span class="filter-label">Length</span>';
+  const lengthSel = document.createElement('select');
+  lengthSel.id = 'length-filter';
+  lengthSel.innerHTML = `
+    <option value="all">All</option>
+    <option value="weekend">Weekend (≤3 nights)</option>
+    <option value="week">Week (4–10 nights)</option>
+    <option value="long">Long (11+ nights)</option>
+    <option value="short">Short drive (<200 mi)</option>
+    <option value="road">Road trip (500+ mi)</option>`;
+  lengthSel.onchange = () => { lengthFilter = lengthSel.value; drawRoutes(); renderList(); };
+  lengthRow.appendChild(lengthSel);
+  container.appendChild(lengthRow);
+
+  // Export filtered
+  const expBtn = document.createElement('button');
+  expBtn.textContent = 'Export filtered CSV';
+  expBtn.className = 'year-btn';
+  expBtn.style.marginTop = '6px';
+  expBtn.onclick = exportFilteredCSV;
+  container.appendChild(expBtn);
   const lab = document.createElement('label');
   lab.htmlFor = 'multi-only';
   lab.textContent = ' Multi-stop road trips only';
@@ -123,6 +151,11 @@ function filteredTrips() {
     if (currentYear !== 'all' && String(t.year) !== currentYear) return false;
     if (currentState !== 'all' && !(t.states || []).includes(currentState)) return false;
     if (multiOnly && (t.stops || 0) < 3) return false;
+    if (lengthFilter === 'weekend' && (t.nights || 0) > 3) return false;
+    if (lengthFilter === 'week' && ((t.nights || 0) < 4 || (t.nights || 0) > 10)) return false;
+    if (lengthFilter === 'long' && (t.nights || 0) < 11) return false;
+    if (lengthFilter === 'short' && (t.total_miles || 0) > 200) return false;
+    if (lengthFilter === 'road' && (t.total_miles || 0) < 500) return false;
     return true;
   });
 }
@@ -239,7 +272,10 @@ function renderList() {
     el.className = 'trip-item';
     const title = t.name || `Trip ${t.id}`;
     let meta = `${t.start} – ${t.end}<br>${t.nights} night${t.nights !== 1 ? 's' : ''} · ${t.stops} stop${t.stops !== 1 ? 's' : ''}`;
-    if (t.total_miles) meta += ` · ${t.total_miles.toLocaleString()} mi`;
+    if (t.total_miles) {
+      const oneWay = Math.round(t.total_miles / 2);
+      meta += ` · ${oneWay.toLocaleString()} mi one-way`;
+    }
     if (t.states && t.states.length) meta += `<br>${t.states.join(', ')}`;
     el.innerHTML = `
       <div class="dot" style="background:${yearColors[t.year] || '#666'}"></div>
@@ -294,7 +330,9 @@ function showItinerary(t) {
   panel.style.display = 'block';
   let html = `<div class="itin-header">${t.name} itinerary</div><ol>`;
   t.stop_details.forEach(s => {
-    html += `<li><b>${s.name}</b><br><span class="itin-meta">${s.city || ''}, ${s.state || ''} · ${s.miles_from_prev || 0} mi${s.elev_ft ? ' · ' + Math.round(s.elev_ft) + ' ft' : ''}</span></li>`;
+    const nights = s.nights ? ` · ${s.nights} night${s.nights !== 1 ? 's' : ''}` : '';
+    const elev = s.elev_ft ? ` · ${Math.round(s.elev_ft).toLocaleString()} ft` : '';
+    html += `<li><b>${s.name}</b><br><span class="itin-meta">${s.miles_from_prev || 0} mi${nights}${elev}</span></li>`;
   });
   html += '</ol>';
   panel.innerHTML = html;
@@ -307,6 +345,24 @@ function fitAll() {
   if (all.length) map.fitBounds(L.latLngBounds(all), { padding: [30, 30] });
 }
 
+
+function exportFilteredCSV() {
+  const filtered = filteredTrips();
+  if (!filtered.length) { alert('No trips match filters'); return; }
+  const rows = [['TripID','TripName','Year','Leg','DepartDate','ArriveDate','FromName','FromLat','FromLng','FromElev','ToName','ToLat','ToLng','ToElev','Miles','Nights','Notes']];
+  filtered.forEach(t => {
+    (t.stop_details || []).forEach((s, i) => {
+      const prev = i === 0 ? { name: 'Home', lat: '', lng: '', elev_ft: '' } : t.stop_details[i-1];
+      rows.push([t.id, t.name, t.year, i+1, t.start, s.date||t.end, prev.name||'', prev.lat||'', prev.lng||'', prev.elev_ft||'', s.name||'', s.lat||'', s.lng||'', s.elev_ft||'', s.miles_from_prev||'', s.nights||'', '']);
+    });
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'camping-trips-filtered.csv';
+  a.click();
+}
 
 function exportCSV() {
   if (!trips.length) { alert('Load trips first'); return; }
