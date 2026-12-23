@@ -209,11 +209,12 @@ if (!trips.length) {
   `;
 
   let h = '';
-  if (longest) h += `<div class="highlight"><strong>Longest Trip</strong>${longest.name}<br>${Math.round(longest.total_miles).toLocaleString()} miles</div>`;
-  if (mostNights) h += `<div class="highlight"><strong>Most Nights</strong>${mostNights.name}<br>${mostNights.nights} nights</div>`;
+  if (longest && longest.name) h += `<div class="highlight"><strong>Longest Trip</strong>${longest.name}<br>${Math.round(longest.total_miles || 0).toLocaleString()} miles</div>`;
+  if (mostNights && mostNights.name) h += `<div class="highlight"><strong>Most Nights</strong>${mostNights.name}<br>${mostNights.nights || 0} nights</div>`;
   if (maxGain.delta > 0) h += `<div class="highlight"><strong>Biggest Climb</strong>+${maxGain.delta.toLocaleString()} ft<br>${maxGain.name}</div>`;
   if (maxLoss.delta < 0) h += `<div class="highlight"><strong>Biggest Drop</strong>${maxLoss.delta.toLocaleString()} ft<br>${maxLoss.name}</div>`;
   if (mostVisited) h += `<div class="highlight"><strong>Most Visited</strong>${mostVisited[0]}<br>${mostVisited[1]} stays</div>`;
+  if (!h) h = '<div class="highlight">No highlight data available</div>';
   document.getElementById('highlights').innerHTML = h;
 
   const byYear = {};
