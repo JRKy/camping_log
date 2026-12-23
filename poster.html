@@ -148,14 +148,20 @@ if (trips.length) {
     L.marker([p.lat, p.lng], { icon: icon }).addTo(map);
     bounds.push([p.lat, p.lng]);
   }
-  // Use fixed center/zoom for single-state views, fitBounds for multi-state
+  // Fixed zoom based on state count for consistency
   var stateList = Object.keys(states);
   var stateCenters = { CO:[39,-105.5], WY:[43,-107.5], MT:[47,-110], KS:[38.5,-98], IN:[40,-86], PA:[41,-77.5], NY:[43,-75], OH:[40.5,-82.5], IL:[40,-89], NM:[34.5,-106] };
-  if (stateList.length === 1 && stateCenters[stateList[0]]) {
-    map.setView(stateCenters[stateList[0]], 6);
-  } else {
-    for (var st in states) { if (stateCenters[st]) bounds.push(stateCenters[st]); }
-    if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 5 });
+  var centers = [];
+  stateList.forEach(function(st) { if (stateCenters[st]) centers.push(stateCenters[st]); });
+  if (centers.length === 1) {
+    map.setView(centers[0], 6);
+  } else if (centers.length === 2) {
+    var mid = [(centers[0][0]+centers[1][0])/2, (centers[0][1]+centers[1][1])/2];
+    map.setView(mid, 5);
+  } else if (centers.length > 2) {
+    var lat = 0, lng = 0;
+    centers.forEach(function(c) { lat += c[0]; lng += c[1]; });
+    map.setView([lat/centers.length, lng/centers.length], 4);
   }
   // Fill visited states
   fetch('https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json')
