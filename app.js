@@ -447,6 +447,8 @@ function exportCSV() {
       const fromLat = i === 0 ? (t.routes && t.routes[0] ? t.routes[0][0][0] : '') : stops[i-1].lat;
       const fromLng = i === 0 ? (t.routes && t.routes[0] ? t.routes[0][0][1] : '') : stops[i-1].lng;
       const fromElev = i === 0 ? '' : (stops[i-1].elev_ft || '');
+      const isReturn = i === stops.length - 1 && s.name && s.name.includes('Home');
+      const nights = isReturn ? 0 : (s.nights || 0);
       rows.push([
         t.id || '',
         t.name || '',
@@ -463,8 +465,8 @@ function exportCSV() {
         s.lng || '',
         s.elev_ft || '',
         s.miles_from_prev || '',
-        s.nights || t.nights || '',
-        ''
+        nights,
+        s.state || ''
       ]);
     });
   });
