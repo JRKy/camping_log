@@ -5,7 +5,14 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 let trips = [];
 let homes = [];
-let yearColors = {};
+let yearColors = {
+  2021: "#1f77b4",
+  2022: "#2ca02c",
+  2023: "#8c564b",
+  2024: "#7f7f7f",
+  2025: "#17becf",
+  2026: "#e377c2"
+};
 let layers = { routes: [], markers: [], stopMarkers: [] };
 let currentYear = 'all';
 let currentState = 'all';
@@ -30,7 +37,7 @@ function applyData(data) {
   clearMapLayers();
   trips = data.trips || [];
   homes = data.homes || [];
-  yearColors = data.years || {};
+  yearColors = Object.assign({}, yearColors, data.years || {});
 
   homes.forEach(h => {
     const m = L.marker([h.lat, h.lng], {
