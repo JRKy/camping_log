@@ -210,17 +210,19 @@ function popupHtml(t) {
   }
   if (t.states && t.states.length) html += `<div class="popup-row">States: ${t.states.join(', ')}</div>`;
   const startElev = t.stop_details && t.stop_details[0] && t.stop_details[0].fromElev;
-  if (startElev != null) {
-    // Find the main destination: longest overnight stay (not home)
-    const overnight = (t.stop_details || []).filter(s => (s.nights || 0) > 0 && s.elev_ft != null);
-    let dest = null;
-    if (overnight.length) {
-      dest = overnight.reduce((a, s) => (s.nights || 0) > (a.nights || 0) ? s : a, overnight[0]);
-    }
-    if (dest && dest.elev_ft != null) {
-      const delta = Math.round(dest.elev_ft) - Math.round(startElev);
-      const sign = delta > 0 ? '+' : '';
-      html += `<div class="popup-row">Elevation: ${sign}${delta.toLocaleString()} ft to ${dest.name}</div>`;
+  const elevs = (t.stop_details || []).filter(s => s.elev_ft != null && !s.name.includes('Home'));
+  if (startElev != null && elevs.length) {
+    const start = Math.round(startElev);
+    const lowest = elevs.reduce((a, s) => s.elev_ft < a.elev_ft ? s : a, elevs[0]);
+    const highest = elevs.reduce((a, s) => s.elev_ft > a.elev_ft ? s : a, elevs[0]);
+    const lowDelta = Math.round(lowest.elev_ft) - start;
+    const highDelta = Math.round(highest.elev_ft) - start;
+    // Show the more significant change
+    if (Math.abs(lowDelta) >= Math.abs(highDelta)) {
+      html += `<div class="popup-row">Elevation: ${lowDelta.toLocaleString()} ft (lowest: ${lowest.name})</div>`;
+    } else {
+      const sign = highDelta > 0 ? '+' : '';
+      html += `<div class="popup-row">Elevation: ${sign}${highDelta.toLocaleString()} ft (highest: ${highest.name})</div>`;
     }
   }
   html += `</div>`;
