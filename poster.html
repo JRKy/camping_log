@@ -72,14 +72,18 @@
   </div>
   <div class="big-stats" id="stats"></div>
   <div class="content">
-    <div class="card">
+    <div class="card" style="grid-column: span 1;">
       <h3>Highlights</h3>
       <div id="highlights"></div>
     </div>
     <div class="card">
-      <h3>By Year</h3>
-      <div class="year-bars" id="years"></div>
+      <h3>Parks Visited</h3>
+      <svg id="map" viewBox="0 0 960 600" style="width:100%;height:180px;background:rgba(0,0,0,0.2);border-radius:4px;"></svg>
     </div>
+  </div>
+  <div class="card" style="margin-top:10px;">
+    <h3>By Year</h3>
+    <div class="year-bars" id="years"></div>
   </div>
   <div class="footer"><span id="generated"></span><span id="filter"></span></div>
 </div>
@@ -141,6 +145,72 @@ if (trips.length) {
     `<div class="year-bar"><span class="yr">${y}</span><div class="bar"><div class="fill" style="width:${(d.miles/maxMiles*100)}%"></div></div><span class="val">${Math.round(d.miles).toLocaleString()} mi</span></div>`
   ).join('');
 }
+
+  // Simple US map with state highlights and park clusters
+  const stateCoords = {
+    CO: [500, 280], WY: [420, 200], MT: [380, 140], KS: [520, 300],
+    IN: [650, 280], PA: [750, 250], NY: [780, 200], OH: [700, 260],
+    IL: [620, 280], NM: [420, 360]
+  };
+  const visitedStates = new Set(trips.flatMap(t => t.states || []));
+  
+  // Draw state dots
+  const svg = document.getElementById('map');
+  Object.entries(stateCoords).forEach(([st, [x, y]]) => {
+    const visited = visitedStates.has(st);
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', x);
+    circle.setAttribute('cy', y);
+    circle.setAttribute('r', visited ? 18 : 8);
+    circle.setAttribute('fill', visited ? '#c4a35a' : 'rgba(255,255,255,0.15)');
+    svg.appendChild(circle);
+    if (visited) {
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', x);
+      text.setAttribute('y', y + 4);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('fill', '#1a3a2a');
+      text.setAttribute('font-size', '10');
+      text.setAttribute('font-weight', '700');
+      text.textContent = st;
+      svg.appendChild(text);
+    }
+  });
+
+  // Cluster parks by rounded coords
+  const parks = {};
+  trips.forEach(t => (t.stop_details || []).forEach(s => {
+    if (!s.lat || !s.lng || s.name?.includes('Home') || !(s.nights > 0)) return;
+    const key = Math.round(s.lat * 2) / 2 + ',' + Math.round(s.lng * 2) / 2;
+    if (!parks[key]) parks[key] = { count: 0, name: s.name, lat: s.lat, lng: s.lng };
+    parks[key].count++;
+  }));
+
+  // Plot park clusters (simple projection)
+  Object.values(parks).forEach(p => {
+    const x = (p.lng + 125) * 8;
+    const y = (50 - p.lat) * 10;
+    if (x < 0 || x > 960 || y < 0 || y > 600) return;
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', x);
+    circle.setAttribute('cy', y);
+    circle.setAttribute('r', Math.min(6 + p.count * 2, 16));
+    circle.setAttribute('fill', '#fff');
+    circle.setAttribute('opacity', '0.9');
+    svg.appendChild(circle);
+    if (p.count > 1) {
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', x);
+      text.setAttribute('y', y + 3);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('fill', '#1a3a2a');
+      text.setAttribute('font-size', '9');
+      text.setAttribute('font-weight', '700');
+      text.textContent = p.count;
+      svg.appendChild(text);
+    }
+  });
+
 </script>
 </body>
 </html>
