@@ -358,7 +358,7 @@ function importCSV(text) {
     cols.push(cur);
     const row = {};
     headers.forEach((h, idx) => row[h] = (cols[idx] || '').replace(/^"|"$/g,'').trim());
-    const key = (row.TripID || row.TripName || '') + '|' + (row.Year || '');
+    const key = (row.TripID || '') + '|' + (row.TripName || '') + '|' + (row.Year || '');
     if (!groups[key]) groups[key] = [];
     groups[key].push(row);
   }
@@ -397,6 +397,11 @@ function importCSV(text) {
     });
   });
   applyData({ trips: newTrips, homes: homes, years: yearColors });
+  selectedTrip = null;
+  currentYear = 'all';
+  drawRoutes();
+  renderList();
+  if (newTrips.length) fitAll();
   document.getElementById('file-status').textContent = `Imported ${newTrips.length} trips`;
 }
 
