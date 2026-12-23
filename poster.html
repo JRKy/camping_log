@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>Trip Poster</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 @page { size: letter landscape; margin: 0.3in; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,7 +42,7 @@ body { font-family: -apple-system, sans-serif; background: #ccc; }
   <div class="stats" id="stats"></div>
   <div class="grid">
     <div class="card"><h3>Highlights</h3><div id="highlights"></div></div>
-    <div class="card"><h3>Parks & States</h3><svg id="map" viewBox="0 0 800 400"></svg></div>
+    <div class="card"><h3>Parks & States</h3><div id="map" style="width:100%;height:180px;border-radius:4px;"></div></div>
   </div>
   <div class="card" style="margin-top:8px;"><h3>By Year</h3><div id="years"></div></div>
   <div class="footer"><span id="generated"></span><span id="filter"></span></div>
@@ -115,54 +117,31 @@ if (trips.length) {
   });
   document.getElementById('years').innerHTML = yhtml;
 
-  // Map
-  var stateXY = { CO:[400,220], WY:[340,160], MT:[300,110], KS:[420,240], IN:[520,220], PA:[600,200], NY:[620,160], OH:[560,210], IL:[500,220], NM:[340,280] };
-  var svg = document.getElementById('map');
-  for (var st in stateXY) {
-    var xy = stateXY[st];
-    var vis = states[st];
-    var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    c.setAttribute('cx', xy[0]); c.setAttribute('cy', xy[1]);
-    c.setAttribute('r', vis ? 22 : 5);
-    c.setAttribute('fill', vis ? '#c4a35a' : 'rgba(255,255,255,0.15)');
-    svg.appendChild(c);
-    if (vis) {
-      var tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      tx.setAttribute('x', xy[0]); tx.setAttribute('y', xy[1]+4);
-      tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('fill', '#1a3a2a');
-      tx.setAttribute('font-size', '10'); tx.setAttribute('font-weight', '700');
-      tx.textContent = st;
-      svg.appendChild(tx);
-    }
-  }
+  // Leaflet map
+  var map = L.map('map', { zoomControl: false, attributionControl: false }).setView([39, -98], 4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18 }).addTo(map);
   var parks = {};
   trips.forEach(function(t) {
     (t.stop_details || []).forEach(function(s) {
       if (!s.lat || !s.lng || (s.name && s.name.indexOf('Home') >= 0) || !(s.nights > 0)) return;
-      var key = Math.round(s.lat) + ',' + Math.round(s.lng);
-      if (!parks[key]) parks[key] = { n: 0, lat: s.lat, lng: s.lng };
+      var key = Math.round(s.lat * 10) / 10 + ',' + Math.round(s.lng * 10) / 10;
+      if (!parks[key]) parks[key] = { n: 0, lat: s.lat, lng: s.lng, name: s.name };
       parks[key].n++;
     });
   });
+  var bounds = [];
   for (var pk in parks) {
     var p = parks[pk];
-    var px = (p.lng + 125) * 6.2;
-    var py = (50 - p.lat) * 7;
-    if (px < 40 || px > 760 || py < 40 || py > 360) continue;
-    var pc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    pc.setAttribute('cx', px); pc.setAttribute('cy', py);
-    pc.setAttribute('r', Math.min(4 + p.n * 2, 12));
-    pc.setAttribute('fill', '#fff');
-    svg.appendChild(pc);
-    if (p.n > 1) {
-      var pt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      pt.setAttribute('x', px); pt.setAttribute('y', py+3);
-      pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('fill', '#1a3a2a');
-      pt.setAttribute('font-size', '8'); pt.setAttribute('font-weight', '700');
-      pt.textContent = p.n;
-      svg.appendChild(pt);
-    }
+    var icon = L.divIcon({
+      className: '',
+      html: '<div style="background:#c4a35a;color:#1a3a2a;border-radius:50%;width:' + (16+p.n*4) + 'px;height:' + (16+p.n*4) + 'px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;">' + (p.n > 1 ? p.n : '') + '</div>',
+      iconSize: [16+p.n*4, 16+p.n*4],
+      iconAnchor: [(16+p.n*4)/2, (16+p.n*4)/2]
+    });
+    L.marker([p.lat, p.lng], { icon: icon }).addTo(map);
+    bounds.push([p.lat, p.lng]);
   }
+  if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] });
 }
 </script>
 </body>
