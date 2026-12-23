@@ -307,7 +307,8 @@ function itineraryHtml(t) {
   let html = '<hr style="margin:6px 0"><b>Itinerary</b><ol style="margin:4px 0 0 16px;padding:0;font-size:13px">';
   const first = t.stop_details[0];
   const startName = first.fromName || 'Home';
-  html += `<li>${startName}</li>`;
+  const startElev = (first.fromElev != null) ? ` <span style="color:#666">(${Math.round(first.fromElev).toLocaleString()} ft)</span>` : '';
+  html += `<li>${startName}${startElev}</li>`;
   let prevElev = null;
   t.stop_details.forEach(s => {
     let elevText = '';
@@ -342,7 +343,8 @@ function showItinerary(t) {
   }
   panel.style.display = 'block';
   let html = `<div class="itin-header">${t.name} itinerary</div><ol>`;
-  html += `<li><b>${t.stop_details[0].fromName || "Home"}</b></li>`;
+  const startElev = t.stop_details[0].fromElev;
+  html += `<li><b>${t.stop_details[0].fromName || "Home"}</b>${startElev != null ? ` (${Math.round(startElev).toLocaleString()} ft)` : ''}</li>`;
   let prevElev = null;
   t.stop_details.forEach(s => {
     const nights = s.nights ? ` · ${s.nights} night${s.nights !== 1 ? 's' : ''}` : '';
@@ -462,7 +464,8 @@ function importCSV(text) {
       miles_from_prev: parseFloat(r.Miles) || 0,
       date: r.ArriveDate || '',
       nights: parseInt(r.Nights) || 0,
-      fromName: i === 0 ? r.FromName : ''
+      fromName: i === 0 ? r.FromName : '',
+      fromElev: i === 0 ? (parseFloat(r.FromElev) || null) : null
     })).filter(s => s.lat);
     const route = [];
     if (rows[0] && rows[0].FromLat) route.push([parseFloat(rows[0].FromLat), parseFloat(rows[0].FromLng)]);
@@ -484,7 +487,8 @@ function importCSV(text) {
       lat: route.length ? route[route.length-1][0] : null,
       lng: route.length ? route[route.length-1][1] : null,
       routes: route.length > 1 ? [route] : [],
-      stop_details: stops
+      stop_details: stops,
+      startElev: stops[0] && stops[0].fromElev
     });
   });
   applyData({ trips: newTrips, homes: homes, years: yearColors });
