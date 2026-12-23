@@ -644,7 +644,7 @@ function setYear(y) {
   document.querySelectorAll('.year-btn').forEach(b => b.classList.toggle('active', b.dataset.year === y));
   drawRoutes();
   renderList();
-  fitAll();
+  fitFiltered();
 }
 
 const _origFocus = focusTrip;
