@@ -414,11 +414,11 @@ function openPoster() {
 function exportFilteredCSV() {
   const filtered = filteredTrips();
   if (!filtered.length) { alert('No trips match filters'); return; }
-  const rows = [['TripID','TripName','Year','Leg','DepartDate','ArriveDate','FromName','FromLat','FromLng','FromElev','ToName','ToLat','ToLng','ToElev','Miles','Nights','Notes']];
+  const rows = [['TripID','TripName','Year','Leg','DepartDate','ArriveDate','FromName','FromLat','FromLng','FromElev','ToName','ToLat','ToLng','ToElev','Miles','Nights','Notes','State']];
   filtered.forEach(t => {
     (t.stop_details || []).forEach((s, i) => {
       const prev = i === 0 ? { name: 'Home', lat: '', lng: '', elev_ft: '' } : t.stop_details[i-1];
-      rows.push([t.id, t.name, t.year, i+1, t.start, s.date||t.end, prev.name||'', prev.lat||'', prev.lng||'', prev.elev_ft||'', s.name||'', s.lat||'', s.lng||'', s.elev_ft||'', s.miles_from_prev||'', s.nights||'', '']);
+      rows.push([t.id, t.name, t.year, i+1, t.start, s.date||t.end, prev.name||'', prev.lat||'', prev.lng||'', prev.elev_ft||'', s.name||'', s.lat||'', s.lng||'', s.elev_ft||'', s.miles_from_prev||'', s.nights||'', '', s.state||'']);
     });
   });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
