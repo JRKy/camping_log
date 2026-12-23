@@ -209,21 +209,14 @@ function popupHtml(t) {
     html += `<div class="popup-row">${oneWay.toLocaleString()} mi one-way · ${t.total_miles.toLocaleString()} mi round-trip</div>`;
   }
   if (t.states && t.states.length) html += `<div class="popup-row">States: ${t.states.join(', ')}</div>`;
-  const elevs = (t.stop_details || []).map(s => s.elev_ft).filter(e => e != null && !isNaN(e));
   const startElev = t.stop_details && t.stop_details[0] && t.stop_details[0].fromElev;
-  if (elevs.length && startElev != null) {
-    const all = [Math.round(startElev), ...elevs.map(e => Math.round(e))];
-    let gain = 0, loss = 0;
-    for (let i = 1; i < all.length; i++) {
-      const d = all[i] - all[i-1];
-      if (d > 0) gain += d;
-      else loss += d;
-    }
-    const net = all[all.length-1] - all[0];
-    const netSign = net > 0 ? '+' : '';
-    html += `<div class="popup-row">Elevation: ${netSign}${net.toLocaleString()} ft net`;
-    if (gain || loss) html += ` · +${gain.toLocaleString()} / ${loss.toLocaleString()} ft`;
-    html += `</div>`;
+  const overnight = (t.stop_details || []).filter(s => (s.nights || 0) > 0);
+  if (startElev != null && overnight.length) {
+    // Net = change from home to the main overnight destination
+    const destElev = Math.round(overnight[0].elev_ft || 0);
+    const net = destElev - Math.round(startElev);
+    const sign = net > 0 ? '+' : '';
+    html += `<div class="popup-row">Elevation: ${sign}${net.toLocaleString()} ft</div>`;
   }
   html += `</div>`;
   return html;
