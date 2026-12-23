@@ -148,12 +148,15 @@ if (trips.length) {
     L.marker([p.lat, p.lng], { icon: icon }).addTo(map);
     bounds.push([p.lat, p.lng]);
   }
-  // Include state centers in bounds
-  for (var st in states) {
-    var sc = { CO:[39,-105.5], WY:[43,-107.5], MT:[47,-110], KS:[38.5,-98], IN:[40,-86], PA:[41,-77.5], NY:[43,-75], OH:[40.5,-82.5], IL:[40,-89], NM:[34.5,-106] }[st];
-    if (sc) bounds.push(sc);
+  // Use fixed center/zoom for single-state views, fitBounds for multi-state
+  var stateList = Object.keys(states);
+  var stateCenters = { CO:[39,-105.5], WY:[43,-107.5], MT:[47,-110], KS:[38.5,-98], IN:[40,-86], PA:[41,-77.5], NY:[43,-75], OH:[40.5,-82.5], IL:[40,-89], NM:[34.5,-106] };
+  if (stateList.length === 1 && stateCenters[stateList[0]]) {
+    map.setView(stateCenters[stateList[0]], 6);
+  } else {
+    for (var st in states) { if (stateCenters[st]) bounds.push(stateCenters[st]); }
+    if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 5 });
   }
-  if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 6 });
   // Fill visited states
   fetch('https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json')
     .then(function(r) { return r.json(); })
