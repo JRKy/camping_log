@@ -202,7 +202,13 @@ function drawRoutes() {
       const sm = L.circleMarker([s.lat, s.lng], {
         radius: 4, color: '#fff', fillColor: color, fillOpacity: 0.85, weight: 1.5
       }).addTo(map);
-      sm.bindPopup(`<b>${i + 1}. ${s.name}</b><br>${s.city || ''}, ${s.state || ''}<br>${s.elev_ft ? Math.round(s.elev_ft) + ' ft' : ''}<br>${s.miles_from_prev ? s.miles_from_prev + ' mi' : ''}`);
+      const prevE = i === 0 ? t.stop_details[0].fromElev : t.stop_details[i-1].elev_ft;
+      let elevLine = s.elev_ft ? Math.round(s.elev_ft).toLocaleString() + ' ft' : '';
+      if (s.elev_ft != null && prevE != null) {
+        const d = Math.round(s.elev_ft) - Math.round(prevE);
+        elevLine += ' (' + (d > 0 ? '+' : '') + d.toLocaleString() + ')';
+      }
+      sm.bindPopup(`<b>${i + 1}. ${s.name}</b><br>${s.city || ''}, ${s.state || ''}<br>${elevLine}<br>${s.miles_from_prev ? s.miles_from_prev + ' mi' : ''}`);
       layers.stopMarkers.push(sm);
     });
   });
@@ -595,7 +601,13 @@ function drawRoutes() {
       const sm = L.circleMarker([s.lat, s.lng], {
         radius: 4, color: '#fff', fillColor: color, fillOpacity: 0.85, weight: 1.5
       }).addTo(map);
-      sm.bindPopup(`<b>${i + 1}. ${s.name}</b><br>${s.city || ''}, ${s.state || ''}<br>${s.elev_ft ? Math.round(s.elev_ft) + ' ft' : ''}<br>${s.miles_from_prev ? s.miles_from_prev + ' mi' : ''}`);
+      const prevE = i === 0 ? t.stop_details[0].fromElev : t.stop_details[i-1].elev_ft;
+      let elevLine = s.elev_ft ? Math.round(s.elev_ft).toLocaleString() + ' ft' : '';
+      if (s.elev_ft != null && prevE != null) {
+        const d = Math.round(s.elev_ft) - Math.round(prevE);
+        elevLine += ' (' + (d > 0 ? '+' : '') + d.toLocaleString() + ')';
+      }
+      sm.bindPopup(`<b>${i + 1}. ${s.name}</b><br>${s.city || ''}, ${s.state || ''}<br>${elevLine}<br>${s.miles_from_prev ? s.miles_from_prev + ' mi' : ''}`);
       layers.stopMarkers.push(sm);
     });
   });
