@@ -156,8 +156,8 @@ if (trips.length) {
   for (var st in states) {
     var c = stateCenters[st];
     if (c) {
-      L.circleMarker(c, { radius: 30, fillColor: '#c4a35a', fillOpacity: 0.25, color: '#c4a35a', weight: 2 }).addTo(map);
-      L.marker(c, { icon: L.divIcon({ className: '', html: '<div style="color:#c4a35a;font-size:11px;font-weight:700;text-shadow:0 0 3px #000;">' + st + '</div>', iconSize: [30, 16], iconAnchor: [15, 8] }) }).addTo(map);
+      L.circleMarker(c, { radius: 40, fillColor: '#c4a35a', fillOpacity: 0.4, color: '#c4a35a', weight: 3 }).addTo(map);
+      L.marker(c, { icon: L.divIcon({ className: '', html: '<div style="background:#c4a35a;color:#1a3a2a;padding:2px 6px;border-radius:3px;font-size:12px;font-weight:700;">' + st + '</div>', iconSize: [40, 20], iconAnchor: [20, 10] }) }).addTo(map);
     }
   }
 }
