@@ -211,12 +211,9 @@ function popupHtml(t) {
   if (t.states && t.states.length) html += `<div class="popup-row">States: ${t.states.join(', ')}</div>`;
   const elevs = (t.stop_details || []).map(s => s.elev_ft).filter(e => e != null && !isNaN(e));
   if (elevs.length) {
-    const start = Math.round(elevs[0]);
-    const end = Math.round(elevs[elevs.length - 1]);
     const high = Math.round(Math.max(...elevs));
     const low = Math.round(Math.min(...elevs));
-    html += `<div class="popup-row">Elevation: ${start.toLocaleString()} ft (first stop) → ${end.toLocaleString()} ft (last stop)</div>`;
-    html += `<div class="popup-row">Highest ${high.toLocaleString()} ft · Lowest ${low.toLocaleString()} ft</div>`;
+    html += `<div class="popup-row">Elevation range: ${low.toLocaleString()} – ${high.toLocaleString()} ft</div>`;
   }
   html += `</div>`;
   return html;
@@ -308,12 +305,12 @@ function focusTrip(t, openPopup = true) {
 function itineraryHtml(t) {
   if (!t.stop_details || !t.stop_details.length) return '';
   let html = '<hr style="margin:6px 0"><b>Itinerary</b><ol style="margin:4px 0 0 16px;padding:0;font-size:13px">';
-  // Start with the departure point of the first leg
   const first = t.stop_details[0];
   const startName = first.fromName || 'Home';
   html += `<li>${startName}</li>`;
   t.stop_details.forEach(s => {
-    html += `<li>${s.name}${s.city ? ' (' + s.city + ')' : ''}</li>`;
+    const elev = s.elev_ft ? ` <span style="color:#666">(${Math.round(s.elev_ft).toLocaleString()} ft)</span>` : '';
+    html += `<li>${s.name}${elev}</li>`;
   });
   html += '</ol>';
   return html;
@@ -337,7 +334,7 @@ function showItinerary(t) {
   t.stop_details.forEach(s => {
     const nights = s.nights ? ` · ${s.nights} night${s.nights !== 1 ? 's' : ''}` : '';
     const elev = s.elev_ft ? ` · ${Math.round(s.elev_ft).toLocaleString()} ft` : '';
-    html += `<li><b>${s.name}</b><br><span class="itin-meta">${s.miles_from_prev || 0} mi${nights}${elev}</span></li>`;
+    html += `<li><b>${s.name}</b>${elev}<br><span class="itin-meta">${s.miles_from_prev || 0} mi${nights}</span></li>`;
   });
   html += '</ol>';
   panel.innerHTML = html;
