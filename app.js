@@ -122,7 +122,7 @@ function buildFilters() {
     <option value="road">Road trip (500+ mi)</option>`;
   lengthSel.onchange = () => { lengthFilter = lengthSel.value; drawRoutes(); renderList(); };
   lengthRow.appendChild(lengthSel);
-  container.appendChild(lengthRow);
+  filters.appendChild(lengthRow);
 
   // Export filtered
   const expBtn = document.createElement('button');
@@ -130,14 +130,14 @@ function buildFilters() {
   expBtn.className = 'year-btn';
   expBtn.style.marginTop = '6px';
   expBtn.onclick = exportFilteredCSV;
-  container.appendChild(expBtn);
+  filters.appendChild(expBtn);
 
   const posterBtn = document.createElement('button');
   posterBtn.textContent = 'Print Poster';
   posterBtn.className = 'year-btn';
   posterBtn.style.marginTop = '6px';
   posterBtn.onclick = openPoster;
-  container.appendChild(posterBtn);
+  filters.appendChild(posterBtn);
   const lab = document.createElement('label');
   lab.htmlFor = 'multi-only';
   lab.textContent = ' Multi-stop road trips only';
